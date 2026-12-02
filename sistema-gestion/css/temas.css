@@ -67,3 +67,54 @@
   --base2: #ffffff;
   --texto: #656779;  /* gris azulado con un toque rosado */
 }
+
+/* 6 · Salvia  (FBE6F5 · 546658 · B0BEAF · D5A7B4 · E4FFFF) */
+[data-tema="salvia"] {
+  --p: #d5a7b4;      /* rosa empolvado */
+  --s: #b0beaf;      /* salvia */
+  --t: #7f9682;      /* entre 546658 y B0BEAF */
+  --q: #cfe9e9;      /* E4FFFF un poco más visible */
+  --raya: #fbe6f5;
+  --base1: #e4ffff;
+  --base2: #ffffff;
+  --texto: #546658;
+  --oscuro: #2a332c;
+}
+
+/* 7 · Lago  (89AEDA · FEFFFF · BDE1D7 · DEE4D6 · 8FB8BA · D7E0F1 · C8C1C9 · F6DAE6 · BADDFD) */
+[data-tema="lago"] {
+  --p: #ecc3d6;      /* F6DAE6 un poco más intenso */
+  --s: #89aeda;
+  --t: #8fb8ba;
+  --q: #c8c1c9;
+  --raya: #f6dae6;
+  --base1: #baddfd;
+  --base2: #feffff;
+  --texto: #4d5f78;
+}
+
+/* 8 · Rocío (brisa + salvia): cielo celeste y rosa algodón de brisa,
+   con el verde salvia y el rosa empolvado de salvia */
+[data-tema="rocio"] {
+  --p: #e8b6c9;      /* entre f6c8de (brisa) y d5a7b4 (salvia) */
+  --s: #a6c8e0;      /* celeste de brisa, un poco más suave */
+  --t: #a3bfa8;      /* salvia con toque menta */
+  --q: #e2dcea;      /* lila de brisa con el ice de salvia */
+  --raya: #fbe8f3;
+  --base1: #dcf0f6;  /* entre d8e7f5 y e4ffff */
+  --base2: #ffffff;
+  --texto: #5b6670;  /* gris azulado con un toque verde */
+}
+
+/* 10 · Matcha (musgo más matcha): verde té suave, crema y un toque sakura */
+[data-tema="matcha"] {
+  --p: #e8c4cf;      /* rosado sakura */
+  --s: #a4c38c;      /* matcha */
+  --t: #d9e4c3;      /* leche con matcha */
+  --q: #ece5d2;      /* crema */
+  --raya: #f6f3e6;
+  --base1: #e7efdc;
+  --base2: #fbfaf4;
+  --texto: #56634c;
+  --oscuro: #2b3324;
+}

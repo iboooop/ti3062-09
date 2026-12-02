@@ -18,7 +18,6 @@
 
 <br>
 
-<img src="docs/captura.png" alt="Captura de Nimbus Vault con el tema brisa" width="860">
 
 </div>
 
@@ -45,9 +44,10 @@
 4. [Endurecimiento de sistemas operativos](#-endurecimiento-de-sistemas-operativos)
 5. [Pruebas de validación](#-pruebas-de-validación)
 6. [Cómo usar el sistema](#-cómo-usar-el-sistema)
-7. [Estructura del repositorio](#-estructura-del-repositorio)
-8. [Seguridad y uso responsable](#-seguridad-y-uso-responsable)
-9. [Créditos](#-créditos)
+7. [Pantalla de inicio](#-pantalla-de-inicio)
+8. [Estructura del repositorio](#-estructura-del-repositorio)
+9. [Seguridad y uso responsable](#-seguridad-y-uso-responsable)
+10. [Créditos](#-créditos)
 
 ---
 
@@ -162,11 +162,37 @@ flowchart LR
 
 ---
 
+## ☁ Pantalla de inicio
+
+
+| Encendido | Carga | Inicio de sesión |
+|:---:|:---:|:---:|
+| <img src="docs/inicio-encendido.png" width="280"> | <img src="docs/inicio-carga.png" width="280"> | <img src="docs/inicio-login.png" width="280"> |
+| Botón de encendido con sonido | Registro de arranque, anillos de vidrio y loto sobre el agua | Usuario, contraseña y código MFA de 6 dígitos |
+
+- **Seis paletas** (rocío, salvia, lago, brisa, matcha y caramelo) que se eligen con los puntitos de la esquina inferior derecha.
+- **Nimbi reacciona**: mira hacia el formulario, pone cara de error ✕ . ✕ si los datos no son válidos y cara feliz al entrar.
+- **Seguridad en la interfaz**: el mensaje de error es genérico (no dice si falló el usuario, la contraseña o el código), no muestra intentos restantes ni datos técnicos del servidor (IPs, puertos, nombres de equipos).
+- El inicio de sesión actual es **de demostración**; la validación real se hará del lado del servidor.
+
+| Estado | Pieza |
+|:---:|---|
+| ✅ | Encendido, carga e inicio de sesión (diseño) |
+| ✅ | Nimbi 3D con caras animadas |
+| 🕓 | Validación real de credenciales y MFA |
+
+---
+
 ## ⋆ Estructura del repositorio
 
 ```
 ti3062-09/
 ├── index.html          → página principal
+├── inicio/
+│   ├── index.html      → encendido, carga e inicio de sesión
+│   ├── nimbi.bundle.js → Nimbi 3D ya compilado (es el que usa la página)
+│   ├── src/nimbi.js    → código fuente de Nimbi (three.js)
+│   └── package.json    → para recompilar: npm install y npm run build
 ├── README.md
 ├── css/
 │   ├── aero.css        → estilos
@@ -197,6 +223,8 @@ ti3062-09/
 - Pauta de la Evaluación 4 y guías de la asignatura TI3062.
 - Fuentes **Mystery Quest**, **Henny Penny**, **DotGothic16**, **VT323** y **Nunito**, bajo licencia SIL Open Font License.
 - Íconos de estado, avatar y decoraciones dibujados en SVG para este proyecto.
+- Nimbi y las decoraciones de la pantalla de inicio (anillos, dianas, loto, agua) modelados y dibujados para este proyecto.
+- [three.js](https://threejs.org) (licencia MIT) para el 3D y [esbuild](https://esbuild.github.io) (licencia MIT) para compilarlo.
 - Aros indicadores de estado: *https://neo-himeism.net/free-web-elements/icon-and-button/p_circle001*
 
 <div align="center">
