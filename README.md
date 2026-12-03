@@ -165,7 +165,7 @@ flowchart LR
 
 ## ☁ Pantalla de inicio
 
-Antes de entrar al sistema hay una secuencia de arranque en tres pasos, con estética **Frutiger Aero** (mezcla de *Aero Metro* y *Aero Zen*) y la mascota **Nimbi**, un conejo robot en 3D.
+Antes de entrar al sistema hay una secuencia de arranque en tres pasos.
 
 | Encendido | Carga | Inicio de sesión |
 |:---:|:---:|:---:|
@@ -227,7 +227,6 @@ ti3062-09/
 - Íconos de estado, avatar y decoraciones dibujados en SVG para este proyecto.
 - Nimbi y las decoraciones de la pantalla de inicio (anillos, dianas, loto, agua) modelados y dibujados para este proyecto.
 - [three.js](https://threejs.org) (licencia MIT) para el 3D y [esbuild](https://esbuild.github.io) (licencia MIT) para compilarlo.
-- Arte braille del espiral y los rizos: *[agregar fuente]*
 - Aros indicadores de estado: *https://neo-himeism.net/free-web-elements/icon-and-button/p_circle001*
 
 <div align="center">
