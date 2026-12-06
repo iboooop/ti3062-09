@@ -171,191 +171,94 @@
     }
   ],
   "problematica": {
-    "contexto": "Pink Tape es una tienda de discos (vinilos, cassettes y CDs). Hoy gestiona clientes y pedidos con una mezcla de registros a mano y planillas Excel, sin un sistema de gestión claro ni controles de seguridad. Se pierden pedidos, no hay seguimiento claro del stock y no existe respaldo de la información. Los archivos pueden copiarse o borrarse sin dejar registro de quién lo hizo, y el sistema casi no se actualiza.",
+    "contexto": "Pink Tape vende vinilos, CDs y cassettes de segunda mano. Hoy registra clientes y pedidos en una planilla compartida y por mensajes, sin respaldo ni control de quién modifica qué.",
     "actores": [
       {
         "id": "A-01",
         "actor": "Cliente",
-        "rol": "Compra discos y deja su pedido",
-        "necesidad": "Que su pedido y sus datos queden bien registrados y protegidos",
-        "impacto": "Pedidos perdidos y datos personales expuestos"
+        "rol": "Compra discos",
+        "necesidad": "Que su pedido y sus datos queden bien registrados",
+        "impacto": "Pedidos perdidos, datos personales expuestos"
       },
       {
         "id": "A-02",
-        "actor": "Operador/a",
-        "rol": "Revisa y registra pedidos",
-        "necesidad": "Un sistema simple y confiable, con acceso solo a lo necesario",
-        "impacto": "Errores al registrar a mano y pedidos sin seguimiento"
+        "actor": "Vendedor/a de la tienda",
+        "rol": "Registra pedidos",
+        "necesidad": "Un formulario simple y confiable",
+        "impacto": "Errores al cargar pedidos a mano"
       },
       {
         "id": "A-03",
-        "actor": "Encargado/a TI",
-        "rol": "Administra los servidores en la nube",
-        "necesidad": "Acceso restringido, con MFA y registro de acciones",
+        "actor": "Administración de sistemas",
+        "rol": "Opera web-09 y bd-09",
+        "necesidad": "Acceso restringido, auditado y con MFA",
         "impacto": "Una cuenta comprometida expone toda la base de datos"
-      },
-      {
-        "id": "A-04",
-        "actor": "Dueño/a",
-        "rol": "Dueño/a",
-        "necesidad": "Saber que la información está segura y respaldada",
-        "impacto": "Pérdida de dinero y de confianza de los clientes"
       }
     ],
     "caracteristicas": [
       {
         "id": "C-01",
-        "caracteristica": "Maneja datos personales de clientes",
-        "decision": "Base de datos en subred privada y usuario de BD con mínimo privilegio"
+        "caracteristica": "Datos personales de clientes",
+        "decision": "BD en subred privada y usuario de BD con mínimo privilegio"
       },
       {
         "id": "C-02",
-        "caracteristica": "La tienda está abierta a Internet (formulario público)",
-        "decision": "Solo 80/443 expuestos y consultas preparadas contra inyección SQL (SI-10)"
+        "caracteristica": "Operación pequeña con poco personal",
+        "decision": "Roles separados en 3 grupos y MFA solo donde más importa"
       },
       {
         "id": "C-03",
-        "caracteristica": "Equipo pequeño, una sola persona a cargo de TI",
-        "decision": "Roles separados, MFA en la administración y respaldo automatizado con cron"
-      },
-      {
-        "id": "C-04",
         "caracteristica": "La información no puede perderse",
-        "decision": "Respaldo diario cifrado y snapshots"
-      },
-      {
-        "id": "C-05",
-        "caracteristica": "Pasa de papel y Excel a un sistema",
-        "decision": "Estructura simple: clientes y pedidos en dos tablas relacionadas"
+        "decision": "Respaldo diario cifrado con LUKS y snapshots"
       }
     ],
     "dependencias": [
       {
         "id": "D-01",
         "tipo": "limitación",
-        "descripcion": "Presupuesto acotado: instancias pequeñas (t3.micro)",
-        "impacto": "Una instancia web y una de BD, sin balanceador ni réplicas"
+        "descripcion": "La cuenta cloud no permite IAM, CloudTrail ni cifrado EBS",
+        "impacto": "Identidad, auditoría y cifrado se aplican en el sistema operativo (usuarios, auditd, LUKS)"
       },
       {
         "id": "D-02",
-        "tipo": "limitación",
-        "descripcion": "Una sola instancia web",
-        "impacto": "Punto único de falla; queda como riesgo residual y como mejora (segunda instancia, CP-10)"
-      },
-      {
-        "id": "D-03",
-        "descripcion": "Un solo proveedor (AWS) y una sola zona",
-        "impacto": "Si la zona falla, la tienda se detiene; se mitiga con snapshots y respaldo"
-      },
-      {
-        "id": "D-04",
-        "descripcion": "La administración depende de una IP autorizada",
-        "impacto": "SSH permitido solo desde esa IP (/32) y luego por web-09"
-      },
-      {
-        "id": "D-05",
-        "descripcion": "Una sola persona a cargo de TI",
-        "impacto": "Bitácora y documentación para que otra persona pueda continuar"
-      },
-      {
-        "id": "D-06",
-        "descripcion": "La cuenta cloud no permite IAM, CloudTrail ni cifrado EBS",
-        "tipo": "limitación",
-        "impacto": "Identidad, auditoría y cifrado se aplican en el sistema operativo (usuarios, auditd y LUKS)"
+        "tipo": "dependencia",
+        "descripcion": "La tienda depende de una sola instancia web",
+        "impacto": "Snapshots y respaldo para recuperar rápido"
       }
     ],
-    "impacto": "Quedan comprometidos los clientes (sus datos personales quedan expuestos), el dinero (ventas y pedidos perdidos) y la confianza en la tienda.",
+    "impacto": "Pedidos perdidos o duplicados, datos de clientes expuestos en una planilla abierta y ninguna forma de recuperar la información si se borra.",
     "procesos": [
       {
         "id": "PR-01",
         "proceso": "Registro de clientes",
-        "descripcion": "Nombre, correo y teléfono se anotan a mano o en Excel al momento de la compra",
-        "afectacion": "Datos duplicados, incompletos o desactualizados; cualquiera con el archivo puede copiarlos"
+        "descripcion": "Alta de nombre y correo",
+        "afectacion": "Datos duplicados o expuestos"
       },
       {
         "id": "PR-02",
-        "proceso": "Toma de pedidos",
-        "descripcion": "Los pedidos llegan en tienda, por redes sociales y por mensajes, y se copian a la planilla",
-        "afectacion": "Pedidos que no se anotan, se anotan dos veces o quedan sin cliente asociado"
+        "proceso": "Registro de pedidos",
+        "descripcion": "Disco, formato y fecha ligados a un cliente",
+        "afectacion": "Pedidos sin cliente o perdidos"
       },
       {
         "id": "PR-03",
-        "proceso": "Seguimiento del pedido",
-        "descripcion": "Saber si cada pedido está pendiente, pagado, enviado o entregado",
-        "afectacion": "No se sabe qué falta despachar; el cliente pregunta y nadie tiene la respuesta"
-      },
-      {
-        "id": "PR-04",
-        "proceso": "Control de stock",
-        "descripcion": "Saber qué discos hay disponibles y en qué formato",
-        "afectacion": "Se venden discos que ya no están o no se reponen a tiempo"
-      },
-      {
-        "id": "PR-05",
         "proceso": "Respaldo de la información",
-        "descripcion": "Hoy no existe: la planilla vive en un solo computador",
-        "afectacion": "Una falla, un borrado o la pérdida del equipo elimina todo el historial"
-      },
-      {
-        "id": "PR-06",
-        "proceso": "Acceso a la información",
-        "descripcion": "La planilla se comparte sin usuarios ni contraseñas",
-        "afectacion": "No se puede saber quién vio, cambió o borró un dato"
-      },
-      {
-        "id": "PR-07",
-        "proceso": "Mantención del sistema",
-        "descripcion": "Los equipos y programas casi no se actualizan",
-        "afectacion": "Quedan abiertas vulnerabilidades conocidas"
+        "descripcion": "Copia diaria de la base de datos",
+        "afectacion": "Pérdida total ante una falla"
       }
     ],
     "necesidades": [
       {
         "id": "N-01",
-        "necesidad": "Proteger los datos de los clientes",
-        "descripcion": "Acceso solo para quien lo necesita y base de datos sin exposición a Internet",
+        "necesidad": "Aislar la base de datos de Internet",
+        "descripcion": "Solo web-09 puede llegar a bd-09",
         "prioridad": "crítica"
       },
       {
         "id": "N-02",
-        "necesidad": "Registro confiable de pedidos",
-        "descripcion": "Cada pedido ligado a un cliente, con fecha y estado",
-        "prioridad": "crítica"
-      },
-      {
-        "id": "N-03",
-        "necesidad": "Respaldo y recuperación",
-        "descripcion": "Copia automática diaria, cifrada, con restauración probada"
-      },
-      {
-        "id": "N-04",
-        "necesidad": "Control de acceso por rol",
-        "descripcion": "Cliente, operador/a y encargado/a TI con permisos distintos; MFA para administrar",
+        "necesidad": "Respaldos cifrados y probados",
+        "descripcion": "Respaldo diario y restauración verificada",
         "prioridad": "alta"
-      },
-      {
-        "id": "N-05",
-        "necesidad": "Trazabilidad",
-        "descripcion": "Trazabilidad",
-        "prioridad": "alta"
-      },
-      {
-        "id": "N-06",
-        "necesidad": "Validación de entradas",
-        "descripcion": "Validación de entradas",
-        "prioridad": "alta"
-      },
-      {
-        "id": "N-07",
-        "necesidad": "Disponibilidad",
-        "descripcion": "La tienda en línea en horario de atención y recuperación rápida ante fallas",
-        "prioridad": "alta"
-      },
-      {
-        "id": "N-08",
-        "necesidad": "Mantención",
-        "descripcion": "Sistema actualizado y configurado de forma estándar",
-        "prioridad": "media"
       }
     ]
   },
@@ -381,49 +284,25 @@
     {
       "id": "RNF-01",
       "tipo": "seguridad",
-      "texto": "La base de datos solo es accesible desde web-09, nunca desde Internet",
+      "texto": "La BD solo es accesible desde web-09",
       "control": "SC-7"
     },
     {
       "id": "RNF-02",
       "tipo": "seguridad",
-      "texto": "La administración por SSH usa llave y código TOTP",
+      "texto": "SSH solo con llave y TOTP",
       "control": "IA-2(1)"
     },
     {
       "id": "RNF-03",
-      "tipo": "seguridad",
-      "texto": "El formulario usa consultas preparadas, sin inyección SQL",
+      "tipo": "disponibilidad",
+      "texto": "Respaldo diario cifrado",
       "control": "CP-9"
     },
     {
       "id": "RNF-04",
-      "tipo": "seguridad",
-      "texto": "La app usa un usuario de BD con permisos solo sobre ti3062_09, y sus credenciales están fuera del código",
-      "control": null
-    },
-    {
-      "id": "RNF-05",
-      "tipo": "disponibilidad",
-      "texto": "Respaldo automático diario cifrado, con restauración probada",
-      "control": null
-    },
-    {
-      "id": "RNF-06",
-      "tipo": "disponibilidad",
-      "texto": "Snapshots de ambos volúmenes para recuperar rápido",
-      "control": null
-    },
-    {
-      "id": "RNF-07",
-      "tipo": "seguridad",
-      "texto": "Se registran los usos de sudo y los cambios en archivos críticos",
-      "control": null
-    },
-    {
-      "id": "RNF-08",
       "tipo": "rendimiento",
-      "texto": "La tienda responde en menos de 2 segundos",
+      "texto": "La tienda responde en menos de 2 s",
       "control": null
     }
   ],
@@ -447,9 +326,9 @@
       {
         "c": "Costo mensual",
         "peso": 25,
-        "AWS": 4,
-        "Azure": 5,
-        "Google Cloud": 5,
+        "AWS": 0,
+        "Azure": 0,
+        "Google Cloud": 0,
         "auto": true
       },
       {
@@ -471,26 +350,26 @@
       {
         "proveedor": "AWS",
         "fecha": "",
-        "beneficios": "VPC y Security Groups con control fino; es la cuenta que ya tienes",
-        "limitaciones": "Cobra la IP pública aparte",
-        "riesgos": "Un error en un SG puede exponer la base de datos"
+        "beneficios": "",
+        "limitaciones": "",
+        "riesgos": ""
       },
       {
         "proveedor": "Azure",
         "fecha": "",
-        "beneficios": "Precio igual a AWS; buena integración con Microsoft",
-        "limitaciones": "Sin cuenta disponible para el proyecto",
-        "riesgos": "Habría que crear y configurar una cuenta desde cero"
+        "beneficios": "",
+        "limitaciones": "",
+        "riesgos": ""
       },
       {
         "proveedor": "Google Cloud",
         "fecha": "",
-        "beneficios": "El más barato en cómputo",
-        "limitaciones": "Sin cuenta disponible; máquina con vCPU compartida",
-        "riesgos": "Rendimiento variable en horas de alta demanda"
+        "beneficios": "",
+        "limitaciones": "",
+        "riesgos": ""
       }
     ],
-    "justificacion": "AWS no es el proveedor más barato y tiene una curva de aprendizaje alta, pero gana en seguridad y en compatibilidad con la cuenta disponible. Permite crear una VPC propia con subred privada y Security Groups que dejan la base de datos invisible desde Internet, lo que responde directo a la necesidad crítica de proteger los datos de los clientes. Además, es la cuenta cloud con la que ya cuenta el proyecto, lo que evita costos y tiempos de configurar otra plataforma."
+    "justificacion": ""
   },
   "controles": [
     {

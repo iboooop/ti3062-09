@@ -1,0 +1,6 @@
+# Credenciales reales: nunca al repositorio
+includes/config.php
+# Respaldos o volcados de la base de datos
+*.sql.gz
+respaldo*.sql
+dump*.sql

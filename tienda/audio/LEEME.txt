@@ -1,0 +1,4 @@
+Aquí van los clips de muestra (MP3 u OGG, máximo 20 segundos).
+El nombre del archivo se guarda en la columna discos.audio, por ejemplo:
+  UPDATE discos SET audio = 'space-cowboy.mp3' WHERE id = 3;
+Solo letras, números, guiones y la extensión .mp3 u .ogg.

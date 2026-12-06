@@ -1,0 +1,2 @@
+# Nada de esta carpeta se sirve por la web: solo PHP lo incluye por dentro.
+Require all denied
