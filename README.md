@@ -129,6 +129,7 @@ ti3062-09/
 │   │   ├── ayuda.js              → ayudas "?" y matriz de prioridad impacto × urgencia
 │   │   ├── textos-documento.js   → textos del PDF guardados como datos
 │   │   ├── carpeta-repo.js       → escribe proyecto-09.json en la carpeta del repo (Chrome/Edge, local)
+│   │   ├── recomendados.js       → controles recomendados por requerimiento y vista NIST por requerimiento
 │   │   ├── arranque.js           → router de secciones e inicio
 │   │   ├── inicio-tema.js        → aplica el tema guardado en la pantalla de inicio
 │   │   ├── inicio.js             → selector de paletas y paso al sistema

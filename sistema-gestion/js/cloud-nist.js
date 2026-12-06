@@ -87,6 +87,7 @@ const CATALOGO = [
   { codigo: "IA-2(1)", nombre: "MFA para cuentas privilegiadas", capa: "identidad", riesgo: "Que una llave robada baste para entrar como administrador", punto: "TOTP obligatorio en SSH para el grupo administración", ventajas: "Hace falta algo que sabes y algo que tienes", advertencias: "Perder el teléfono bloquea el acceso: guarda los códigos de emergencia fuera del repo", prueba: "P6 · SSH admin sin código TOTP", claves: /mfa|totp|dos factores|llave/i },
   { codigo: "IA-5", nombre: "Gestión de autenticadores", capa: "identidad", riesgo: "Llaves débiles o compartidas entre personas", punto: "Llave ED25519 propia para cada usuario", ventajas: "Revocar a una persona no afecta a las demás", advertencias: "Las llaves privadas nunca se suben ni se muestran", prueba: "Revisar authorized_keys por usuario", claves: /llave|ed25519|autentic/i },
   { codigo: "SC-7", nombre: "Protección de límites", capa: "red", riesgo: "Que la base de datos quede expuesta a Internet", punto: "sg-bd-09 solo acepta desde sg-web-09 · subred privada sin ruta", ventajas: "La BD queda invisible desde afuera", advertencias: "La ruta transitoria para instalar paquetes debe eliminarse", prueba: "P2 · nmap a bd-09 y P4 · salida desde bd-09", claves: /internet|accesible|bd|base de datos|aisla|expuest|red/i },
+  { codigo: "SC-5", nombre: "Protección contra denegación de servicio", capa: "red", riesgo: "Que una avalancha de peticiones deje la tienda lenta o caída", punto: "Solo 80/443 abiertos en sg-web-09 · tiempos límite de Apache (mod_reqtimeout)", ventajas: "La tienda sigue respondiendo ante picos de visitas o abusos", advertencias: "Límites muy estrictos pueden bloquear a clientes reales", prueba: "Medir el tiempo de respuesta con curl -w \"%{time_total}\" durante varias peticiones", claves: /rendimiento|respond|segundo|lent|carga|pico/i },
   { codigo: "SC-8", nombre: "Confidencialidad en tránsito", capa: "aplicacion", riesgo: "Que los datos del formulario viajen legibles", punto: "HTTPS en web-09", ventajas: "Protege los datos de clientes entre el navegador y la tienda", advertencias: "Un certificado válido requiere dominio propio", prueba: "Revisar el certificado en el navegador", claves: /https|tránsito|cifrad|formulario/i },
   { codigo: "SC-28", nombre: "Protección en reposo", capa: "aplicacion", riesgo: "Que un respaldo robado se pueda leer", punto: "Volumen LUKS en /respaldos de bd-09", ventajas: "Sin la clave, el disco es ilegible", advertencias: "Tras reiniciar hay que abrir el volumen a mano", prueba: "P8 · leer el volumen LUKS cerrado", claves: /cifrad|reposo|luks|respaldo/i },
   { codigo: "AU-2", nombre: "Eventos auditables", capa: "aplicacion", riesgo: "Cambios críticos sin rastro", punto: "auditd: sudo, /etc/passwd, /etc/sudoers, sshd_config, accesos SSH", ventajas: "Se puede reconstruir quién cambió qué y cuándo", advertencias: "Los registros crecen: rotarlos", prueba: "P7 · el intento queda en ausearch", claves: /audit|registro|rastro/i },
@@ -97,61 +98,98 @@ const CATALOGO = [
   { codigo: "CP-10", nombre: "Recuperación", capa: "proveedor", riesgo: "No saber volver a funcionar tras un incidente", punto: "Restauración probada del respaldo en bd-09", ventajas: "Demuestra que el respaldo sirve de verdad", advertencias: "Probar en una base de prueba para no pisar datos", prueba: "Restaurar y contar registros", claves: /recupera|restaur|continuidad/i },
   { codigo: "SA-9", nombre: "Servicios externos", capa: "proveedor", riesgo: "Depender de límites del proveedor (sin IAM, CloudTrail ni cifrado EBS)", punto: "Cuenta AWS de la empresa: los controles se llevan al sistema operativo", ventajas: "Deja claro qué hace AWS y qué hacemos nosotros", advertencias: "Revisar los límites de la cuenta antes de diseñar", prueba: "Documentar las limitaciones en la sección 2", claves: /proveedor|limitaci|aws/i }
 ];
-const infoCtl = (cod) => CATALOGO.find((c) => c.codigo === cod) || { codigo: cod, nombre: cod, capa: "identidad" };
+const infoCtl = (cod) => CATALOGO.find((c) => c.codigo === cod) || (D.catalogoPropio || []).find((c) => c.codigo === cod) || { codigo: cod, nombre: cod, capa: "identidad" };
+/* un control puede proteger varios requerimientos: se guardan como "RNF-01, RNF-03" */
+const reqsDe = (k) => String(k.requerimiento || "").split(",").map((x) => x.trim()).filter(Boolean);
+const ligado = (k, id) => reqsDe(k).includes(id);
+const ponerReqs = (k, lista) => (k.requerimiento = [...new Set(lista)].join(", "));
+function ligarControl(cod, req) {
+  let k = D.controles.find((x) => x.codigo === cod);
+  if (!k) { k = { codigo: cod, capa: infoCtl(cod).capa, estado: "pendiente", requerimiento: "" }; D.controles.push(k); }
+  if (req) ponerReqs(k, reqsDe(k).concat(req));
+  return k;
+}
+function desligarControl(cod, req) { const k = D.controles.find((x) => x.codigo === cod); if (k) ponerReqs(k, reqsDe(k).filter((x) => x !== req)); }
+const catalogoTodo = () => CATALOGO.concat(D.catalogoPropio || []);
 D.controles.forEach((k) => { const c = infoCtl(k.codigo); k.capa = c.capa; k.requerimiento = k.requerimiento || D.requerimientos.find((r) => r.control === k.codigo)?.id || ""; });
 let filtroCat = "todas", buscaCat = "";
 function sugerencias() {
   const ya = new Set(D.controles.map((k) => k.codigo)), out = [];
-  D.requerimientos.forEach((r) => CATALOGO.forEach((c) => { if (!ya.has(c.codigo) && c.claves.test(r.texto) && !out.some((o) => o.c.codigo === c.codigo)) out.push({ c, r }); }));
+  D.requerimientos.forEach((r) => CATALOGO.forEach((c) => { if (!ya.has(c.codigo) && c.claves && c.claves.test(r.texto || "") && !out.some((o) => o.c.codigo === c.codigo)) out.push({ c, r }); }));
   return out.slice(0, 6);
 }
-function nist() {
-  const K = D.controles, capasCub = new Set(K.map((k) => k.capa)).size, reqCub = D.requerimientos.filter((r) => K.some((k) => k.requerimiento === r.id)).length;
+function _nistBase() {
+  const K = D.controles, CAT = catalogoTodo(), capasCub = new Set(K.map((k) => k.capa)).size, reqCub = D.requerimientos.filter((r) => K.some((k) => ligado(k, r.id))).length;
   const SUG = sugerencias();
   const comp = [["Usuarios del sistema", "admin09 · dev09 · aud09", ["AC-2", "IA-5"]], ["Roles / grupos", "administración · desarrollo · auditoría", ["AC-3", "AC-6"]],
-    ["Endpoint web", "80/443 en web-09", ["SC-7", "SC-8"]], ["Acceso administrativo", "22 · SSH", ["AC-17", "IA-2(1)"]], ["Base de datos", "3306 · usuario de la app", ["AC-6", "SC-7"]], ["Respaldos", "/respaldos en bd-09", ["SC-28", "CP-9"]]];
+    ["Endpoint web", "80/443 en web-09", ["SC-7", "SC-8"]], ["Formulario de la tienda", "entradas de clientes y pedidos", ["SI-10"]], ["Acceso administrativo", "22 · SSH", ["AC-17", "IA-2(1)"]], ["Base de datos", "3306 · usuario de la app", ["AC-6", "SC-7"]], ["Respaldos", "/respaldos en bd-09", ["SC-28", "CP-9"]]];
   const tiene = (c) => K.some((k) => k.codigo === c);
-  const vis = CATALOGO.filter((c) => (filtroCat === "todas" || c.capa === filtroCat) && (!buscaCat || (c.codigo + c.nombre + c.riesgo).toLowerCase().includes(buscaCat.toLowerCase())));
+  const vis = CAT.filter((c) => (filtroCat === "todas" || c.capa === filtroCat) && (!buscaCat || (c.codigo + c.nombre + c.riesgo).toLowerCase().includes(buscaCat.toLowerCase())));
+  const paso = (n, t, d) => `<div class="paso-n"><span>${n}</span><div><b>${t}</b><small>${d}</small></div></div>`;
+  const nomCapa = (id) => (CAPAS.find((x) => x[0] === id) || [id, id])[1];
   $("vista").innerHTML = `
   <div class="cab"><div><div class="ruta">DOCUMENTO TÉCNICO // SECCIÓN 4</div><h1>${ico("i-nist")}Controles NIST</h1><p>Qué protege a Pink Tape, dónde se aplica y por qué · SP 800-53 Rev. 5</p></div></div>
   <div class="grid">
+    <div class="ruta-nist">${paso(1, "Elige", "agrega controles del catálogo")}<i></i>${paso(2, "Liga", "a qué requerimiento protege cada uno")}<i></i>${paso(3, "Revisa", "que ninguna capa quede vacía")}</div>
     <div class="mosaicos">
-      <div class="mosaico s"><div class="n">${K.length}</div><div class="e">controles elegidos</div><div class="d">DE ${CATALOGO.length} EN EL CATÁLOGO</div></div>
+      <div class="mosaico s"><div class="n">${K.length}</div><div class="e">controles elegidos</div><div class="d">DE ${CAT.length} EN EL CATÁLOGO</div></div>
       <div class="mosaico t"><div class="n">${cnt(K, "estado", "implementado")}<small>/${K.length}</small></div><div class="e">implementados</div><div class="d">EN WEB-09 Y BD-09</div></div>
       <div class="mosaico q"><div class="n">${capasCub}<small>/4</small></div><div class="e">capas cubiertas</div><div class="d">IDENTIDAD · RED · APP · PROVEEDOR</div></div>
       <div class="mosaico p"><div class="n">${reqCub}<small>/${D.requerimientos.length}</small></div><div class="e">requerimientos protegidos</div><div class="d">${D.requerimientos.length - reqCub ? (D.requerimientos.length - reqCub) + " SIN CONTROL" : "TODOS CUBIERTOS"}</div></div>
     </div>
+
+    <div class="paso-tit">${paso(1, "Elige los controles", "Agrega todos los que apliques. No hay límite")}</div>
+    ${SUG.length ? `<div class="vidrio tarjeta"><h2>Sugerencias automáticas <span class="extra">LEÍDAS DESDE TUS REQUERIMIENTOS</span></h2><p class="sub">Nimbus lee el texto de cada requerimiento y propone el control que lo protege. Al agregarlo queda ligado solo</p>
+      <div class="sugeridas">${SUG.map((s) => `<span class="sug"><b>${s.c.codigo}</b>${s.c.nombre} · para ${s.r.id}<button class="btn mini" data-add="${s.c.codigo}" data-req="${s.r.id}">Agregar</button></span>`).join("")}</div>
+      <div style="margin-top:10px"><button class="btn" id="addTodas">Agregar todas las sugerencias</button></div></div>` : ""}
+    <div class="vidrio tarjeta" id="catalogo"><h2>Catálogo de controles <span class="extra">${CAT.length} CONTROLES · AGREGA O QUITA CON UN CLIC</span></h2><p class="sub">Cada carta trae el riesgo, dónde aplicarlo, sus ventajas, sus advertencias y la prueba que lo verifica</p>
+      <div class="filtros-cat">${[["todas", "todas"], ...CAPAS.map((c) => [c[0], c[1].toLowerCase()])].map(([v, n]) => `<button class="btn mini ${filtroCat === v ? "on" : ""}" data-fc="${v}">${n}</button>`).join("")}<input id="bCat" placeholder="buscar: ssh, respaldo, AC-6…" value="${buscaCat}"></div>
+      <div class="catalogo">${vis.map((c) => `<div class="carta ${tiene(c.codigo) ? "puesta" : ""}" id="c-${c.codigo.replace(/[()]/g, "")}"><span class="cp">${nomCapa(c.capa).toUpperCase()}${c.propio ? " · PROPIO" : ""}</span>
+        <span class="cod">${c.codigo}</span><span class="nm">${c.nombre}</span><span class="rg">${c.riesgo || ""}</span>
+        <details><summary>VENTAJAS Y ADVERTENCIAS</summary><p class="vent"><b>Ventaja:</b> ${c.ventajas || "—"}</p><p class="adv"><b>Advertencia:</b> ${c.advertencias || "—"}</p><p><b>Se verifica con:</b> ${c.prueba || "—"}</p></details>
+        <div class="pie-c"><small>${(c.punto || "").length > 38 ? c.punto.slice(0, 37) + "…" : c.punto || ""}</small><button class="btn mini ${tiene(c.codigo) ? "on" : "pri"}" data-tog="${c.codigo}">${tiene(c.codigo) ? "Quitar" : "Agregar"}</button></div></div>`).join("")}</div>
+      <details class="otro-ctl"><summary>+ Agregar otro control de NIST SP 800-53 que no esté en el catálogo</summary>
+        <div class="ficha-grid">
+          <label class="campo">Código<input id="pCod" placeholder="ej: AC-7"></label><label class="campo">Nombre<input id="pNom" placeholder="ej: Intentos de inicio fallidos"></label>
+          <label class="campo">Capa<select id="pCapa">${CAPAS.map((c) => `<option value="${c[0]}">${c[1]}</option>`).join("")}</select></label>
+          <label class="campo ancho">Riesgo que cubre<textarea id="pRie" rows="2"></textarea></label><label class="campo ancho">Dónde se aplica<textarea id="pPun" rows="2"></textarea></label>
+          <label class="campo ancho">Cómo se verifica<textarea id="pPru" rows="2"></textarea></label></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn pri" id="pAdd">Agregar al catálogo y a mis controles</button></div></details></div>
+
+    <div class="paso-tit">${paso(2, "Liga cada control a lo que protege", "Un control puede proteger varios requerimientos. Cambia el estado a implementado cuando lo apliques en AWS")}</div>
+    <div class="vidrio tarjeta"><h2>Controles elegidos <span class="extra">${K.length} REGISTROS</span></h2><p class="sub">Riesgo, punto de aplicación y capa vienen del catálogo; tú decides los requerimientos y el estado</p>
+      <div class="tabla-c"><table><thead><tr><th>Código</th><th>Control</th><th>Riesgo que mitiga</th><th>Dónde se aplica</th><th>Capa</th><th>Protege a</th><th>Estado</th><th></th></tr></thead>
+      <tbody>${K.length ? K.map((k, i) => { const c = infoCtl(k.codigo), rs = reqsDe(k); return `<tr><td>${k.codigo}</td><td><b>${c.nombre}</b></td><td>${c.riesgo || ""}</td><td>${c.punto || ""}</td><td>${nomCapa(k.capa)}</td>
+        <td><div class="chips">${rs.map((r) => `<span class="chip">${r}<button data-sacareq="${i}" data-r="${r}" aria-label="Quitar ${r}">×</button></span>`).join("")}
+          <select class="inl mas" data-masreq="${i}"><option value="">+ requerimiento</option>${D.requerimientos.filter((r) => !rs.includes(r.id)).map((r) => `<option value="${r.id}">${r.id} · ${(r.texto || "").slice(0, 40)}</option>`).join("")}</select></div></td>
+        <td><select class="inl" data-est="${i}">${["pendiente", "implementado"].map((e) => `<option ${e === k.estado ? "selected" : ""}>${e}</option>`).join("")}</select></td>
+        <td><button class="btn mini" data-quitar="${i}">Quitar</button></td></tr>`; }).join("") : `<tr><td colspan="8" class="vacio">Aún no eliges controles: empieza en el paso 1</td></tr>`}</tbody></table></div></div>
+
+    <div class="paso-tit">${paso(3, "Revisa la cobertura", "Se calcula solo con lo que elegiste")}</div>
     <div class="vidrio tarjeta"><h2>Defensa por capas <span class="extra">CLIC EN UN CONTROL PARA VER SU DETALLE</span></h2><p class="sub">Cada capa protege algo distinto; un ataque tiene que atravesarlas todas</p>
       <div class="capas">${CAPAS.map(([id, n, d]) => { const ks = K.filter((k) => k.capa === id);
         return `<div class="capa ${id}"><h3>${n}<small>${ks.length}</small></h3><p>${d}</p>${ks.length ? ks.map((k) => `<div class="ctl" data-ver="${k.codigo}"><span>${k.codigo} · ${infoCtl(k.codigo).nombre}</span><small>${k.estado}</small></div>`).join("") : `<div class="vacia">Capa sin controles</div>`}</div>`; }).join("")}</div></div>
-    ${SUG.length ? `<div class="vidrio tarjeta"><h2>Sugerencias automáticas <span class="extra">LEÍDAS DESDE TUS REQUERIMIENTOS</span></h2><p class="sub">Nimbus lee el texto de cada requerimiento y propone el control que lo protege</p>
-      <div class="sugeridas">${SUG.map((s) => `<span class="sug"><b>${s.c.codigo}</b>${s.c.nombre} · para ${s.r.id}<button class="btn mini" data-add="${s.c.codigo}" data-req="${s.r.id}">Agregar</button></span>`).join("")}</div>
-      <div style="margin-top:10px"><button class="btn" id="addTodas">Agregar todas las sugerencias</button></div></div>` : ""}
-    <div class="vidrio tarjeta"><h2>Controles elegidos <span class="extra">${K.length} REGISTROS</span></h2><p class="sub">Riesgo, punto de aplicación, capa, requerimiento y estado. Se llenan solos desde el catálogo; puedes cambiar el requerimiento y el estado</p>
-      <div class="tabla-c"><table><thead><tr><th>Código</th><th>Control</th><th>Riesgo que mitiga</th><th>Dónde se aplica</th><th>Capa</th><th>Requerimiento</th><th>Estado</th><th></th></tr></thead>
-      <tbody>${K.map((k, i) => { const c = infoCtl(k.codigo); return `<tr><td>${k.codigo}</td><td><b>${c.nombre}</b></td><td>${c.riesgo || ""}</td><td>${c.punto || ""}</td><td>${CAPAS.find((x) => x[0] === k.capa)[1]}</td>
-        <td><select class="inl" data-req="${i}"><option value="">—</option>${D.requerimientos.map((r) => `<option ${r.id === k.requerimiento ? "selected" : ""}>${r.id}</option>`).join("")}</select></td>
-        <td><select class="inl" data-est="${i}">${["pendiente", "implementado"].map((e) => `<option ${e === k.estado ? "selected" : ""}>${e}</option>`).join("")}</select></td>
-        <td><button class="btn mini" data-quitar="${i}">Quitar</button></td></tr>`; }).join("")}</tbody></table></div></div>
-    <div class="vidrio tarjeta"><h2>Componentes con control de acceso</h2><p class="sub">Se calcula solo: qué protege a cada parte del sistema con los controles que elegiste</p>
+    <div class="vidrio tarjeta"><h2>Componentes con control de acceso</h2><p class="sub">Qué protege a cada parte del sistema con los controles que elegiste</p>
       <div class="tabla-c"><table><thead><tr><th>Componente</th><th>Qué es</th><th>Lo protegen</th></tr></thead><tbody>
         ${comp.map(([n, q, cs]) => `<tr><td>${n.toUpperCase()}</td><td>${q}</td><td>${cs.map((c) => `<span class="estado ${tiene(c) ? "ok" : "mal"}">${c}${tiene(c) ? "" : " · falta"}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table></div></div>
-    <div class="vidrio tarjeta" id="catalogo"><h2>Catálogo de controles <span class="extra">AGREGA O QUITA CON UN CLIC</span></h2><p class="sub">Cada carta trae el riesgo, dónde aplicarlo, sus ventajas, sus advertencias y la prueba que lo verifica</p>
-      <div class="filtros-cat">${[["todas", "todas"], ...CAPAS.map((c) => [c[0], c[1].toLowerCase()])].map(([v, n]) => `<button class="btn mini ${filtroCat === v ? "on" : ""}" data-fc="${v}">${n}</button>`).join("")}<input id="bCat" placeholder="buscar: ssh, respaldo, AC-6…" value="${buscaCat}"></div>
-      <div class="catalogo">${vis.map((c) => `<div class="carta ${tiene(c.codigo) ? "puesta" : ""}" id="c-${c.codigo.replace(/[()]/g, "")}"><span class="cp">${CAPAS.find((x) => x[0] === c.capa)[1].toUpperCase()}</span>
-        <span class="cod">${c.codigo}</span><span class="nm">${c.nombre}</span><span class="rg">${c.riesgo}</span>
-        <details><summary>VENTAJAS Y ADVERTENCIAS</summary><p class="vent"><b>Ventaja:</b> ${c.ventajas}</p><p class="adv"><b>Advertencia:</b> ${c.advertencias}</p><p><b>Se verifica con:</b> ${c.prueba}</p></details>
-        <div class="pie-c"><small>${c.punto.length > 38 ? c.punto.slice(0, 37) + "…" : c.punto}</small><button class="btn mini ${tiene(c.codigo) ? "on" : "pri"}" data-tog="${c.codigo}">${tiene(c.codigo) ? "Quitar" : "Agregar"}</button></div></div>`).join("")}</div></div>
   </div>`;
-  const agrega = (cod, req) => { if (!tiene(cod)) D.controles.push({ codigo: cod, capa: infoCtl(cod).capa, estado: "pendiente", requerimiento: req || "" }); };
   const redibuja = () => { const y = scrollY; menu("nist"); nist(); scrollTo(0, y); };
-  $("vista").querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => { agrega(b.dataset.add, b.dataset.req); redibuja(); aviso(`${b.dataset.add} agregado y ligado a ${b.dataset.req}`); }));
-  $("addTodas")?.addEventListener("click", () => { SUG.forEach((s) => agrega(s.c.codigo, s.r.id)); redibuja(); aviso(`${SUG.length} controles agregados desde los requerimientos`); });
-  $("vista").querySelectorAll("[data-tog]").forEach((b) => (b.onclick = () => { const cod = b.dataset.tog; if (tiene(cod)) D.controles.splice(D.controles.findIndex((k) => k.codigo === cod), 1); else agrega(cod); redibuja(); }));
+  $("vista").querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => { ligarControl(b.dataset.add, b.dataset.req); redibuja(); aviso(`${b.dataset.add} agregado y ligado a ${b.dataset.req}`); }));
+  $("addTodas")?.addEventListener("click", () => { SUG.forEach((s) => ligarControl(s.c.codigo, s.r.id)); redibuja(); aviso(`${SUG.length} controles agregados desde los requerimientos`); });
+  $("vista").querySelectorAll("[data-tog]").forEach((b) => (b.onclick = () => { const cod = b.dataset.tog; if (tiene(cod)) D.controles.splice(D.controles.findIndex((k) => k.codigo === cod), 1); else ligarControl(cod); redibuja(); }));
   $("vista").querySelectorAll("[data-quitar]").forEach((b) => (b.onclick = () => { const k = D.controles.splice(+b.dataset.quitar, 1)[0]; redibuja(); aviso(`${k.codigo} quitado`); }));
-  $("vista").querySelectorAll("[data-req]").forEach((s) => s.tagName === "SELECT" && (s.onchange = () => { D.controles[+s.dataset.req].requerimiento = s.value; redibuja(); }));
+  $("vista").querySelectorAll("[data-masreq]").forEach((s) => (s.onchange = () => { if (!s.value) return; const k = D.controles[+s.dataset.masreq]; ponerReqs(k, reqsDe(k).concat(s.value)); redibuja(); }));
+  $("vista").querySelectorAll("[data-sacareq]").forEach((b) => (b.onclick = () => { const k = D.controles[+b.dataset.sacareq]; ponerReqs(k, reqsDe(k).filter((x) => x !== b.dataset.r)); redibuja(); }));
   $("vista").querySelectorAll("[data-est]").forEach((s) => (s.onchange = () => { D.controles[+s.dataset.est].estado = s.value; redibuja(); }));
   $("vista").querySelectorAll("[data-fc]").forEach((b) => (b.onclick = () => { filtroCat = b.dataset.fc; redibuja(); $("catalogo").scrollIntoView({ block: "start" }); }));
+  $("pAdd").onclick = () => {
+    const cod = $("pCod").value.trim().toUpperCase(), nom = $("pNom").value.trim();
+    if (!/^[A-Z]{2}-\d{1,2}(\(\d{1,2}\))?$/.test(cod)) { aviso("Escribe un código NIST válido, por ejemplo AC-7 o IA-2(1)"); return; }
+    if (!nom) { aviso("Ponle nombre al control"); return; }
+    if (catalogoTodo().some((c) => c.codigo === cod)) { aviso(`${cod} ya está en el catálogo`); return; }
+    (D.catalogoPropio = D.catalogoPropio || []).push({ codigo: cod, nombre: nom, capa: $("pCapa").value, riesgo: $("pRie").value.trim(), punto: $("pPun").value.trim(), prueba: $("pPru").value.trim(), propio: true });
+    ligarControl(cod); redibuja(); aviso(`${cod} agregado`);
+  };
   const bc = $("bCat"); bc.oninput = () => { buscaCat = bc.value; const y = scrollY; nist(); scrollTo(0, y); const n = $("bCat"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
   $("vista").querySelectorAll("[data-ver]").forEach((el) => (el.onclick = () => { const t = document.getElementById("c-" + el.dataset.ver.replace(/[()]/g, ""));
     if (!t) { filtroCat = "todas"; buscaCat = ""; redibuja(); } const t2 = document.getElementById("c-" + el.dataset.ver.replace(/[()]/g, "")); t2.scrollIntoView({ behavior: "smooth", block: "center" }); t2.querySelector("details").open = true; }));

@@ -381,25 +381,49 @@
     {
       "id": "RNF-01",
       "tipo": "seguridad",
-      "texto": "La BD solo es accesible desde web-09",
+      "texto": "La base de datos solo es accesible desde web-09, nunca desde Internet",
       "control": "SC-7"
     },
     {
       "id": "RNF-02",
       "tipo": "seguridad",
-      "texto": "SSH solo con llave y TOTP",
+      "texto": "La administración por SSH usa llave y código TOTP",
       "control": "IA-2(1)"
     },
     {
       "id": "RNF-03",
-      "tipo": "disponibilidad",
-      "texto": "Respaldo diario cifrado",
+      "tipo": "seguridad",
+      "texto": "El formulario usa consultas preparadas, sin inyección SQL",
       "control": "CP-9"
     },
     {
       "id": "RNF-04",
+      "tipo": "seguridad",
+      "texto": "La app usa un usuario de BD con permisos solo sobre ti3062_09, y sus credenciales están fuera del código",
+      "control": null
+    },
+    {
+      "id": "RNF-05",
+      "tipo": "disponibilidad",
+      "texto": "Respaldo automático diario cifrado, con restauración probada",
+      "control": null
+    },
+    {
+      "id": "RNF-06",
+      "tipo": "disponibilidad",
+      "texto": "Snapshots de ambos volúmenes para recuperar rápido",
+      "control": null
+    },
+    {
+      "id": "RNF-07",
+      "tipo": "seguridad",
+      "texto": "Se registran los usos de sudo y los cambios en archivos críticos",
+      "control": null
+    },
+    {
+      "id": "RNF-08",
       "tipo": "rendimiento",
-      "texto": "La tienda responde en menos de 2 s",
+      "texto": "La tienda responde en menos de 2 segundos",
       "control": null
     }
   ],
@@ -466,7 +490,7 @@
         "riesgos": "Rendimiento variable en horas de alta demanda"
       }
     ],
-    "justificacion": ""
+    "justificacion": "AWS no es el proveedor más barato y tiene una curva de aprendizaje alta, pero gana en seguridad y en compatibilidad con la cuenta disponible. Permite crear una VPC propia con subred privada y Security Groups que dejan la base de datos invisible desde Internet, lo que responde directo a la necesidad crítica de proteger los datos de los clientes. Además, es la cuenta cloud con la que ya cuenta el proyecto, lo que evita costos y tiempos de configurar otra plataforma."
   },
   "controles": [
     {

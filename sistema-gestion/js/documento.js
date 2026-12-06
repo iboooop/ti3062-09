@@ -92,7 +92,7 @@ async function armarDocumento() {
     ${tabla("Características clave y decisiones de diseño", ["ID", "Característica", "Decisión de diseño"], pr.caracteristicas.map((c) => [c.id, c.caracteristica, c.decision]))}
     ${tabla("Dependencias y limitaciones", ["ID", "Tipo", "Descripción", "Impacto en la arquitectura"], pr.dependencias.map((d) => [d.id, d.tipo, d.descripcion, d.impacto]))}
     <h3>Requerimientos</h3>
-    ${tabla("Requerimientos funcionales y no funcionales", ["ID", "Tipo", "Requerimiento", "Controles"], D.requerimientos.map((r) => [r.id, r.tipo, r.texto, D.controles.filter((k) => k.requerimiento === r.id).map((k) => k.codigo).join(", ") || "—"]))}
+    ${tabla("Requerimientos funcionales y no funcionales", ["ID", "Tipo", "Requerimiento", "Controles"], D.requerimientos.map((r) => [r.id, r.tipo, r.texto, D.controles.filter((k) => ligado(k, r.id)).map((k) => k.codigo).join(", ") || "—"]))}
   </section>
 
   <section class="d-sec">${cabSec(3)}

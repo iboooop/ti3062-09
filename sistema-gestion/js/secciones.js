@@ -82,7 +82,7 @@ function secciones() {
   const plan = lleno([D.hitos.length, T.length, T.every((t) => t.rol && t.responsable && t.inicio && t.termino && t.estado), ["administración", "desarrollo", "auditoría"].every((r) => T.some((t) => t.rol === r))]);
   const prob = lleno([pr.contexto, pr.impacto, pr.actores.length, pr.procesos.length, pr.necesidades.length, pr.caracteristicas.length, pr.dependencias.length]);
   const rnf = D.requerimientos.filter((r) => r.id.startsWith("RNF"));
-  const req = lleno([D.requerimientos.some((r) => r.id.startsWith("RF")), ["seguridad", "disponibilidad", "rendimiento"].every((t) => rnf.some((r) => r.tipo === t)), rnf.length && rnf.every((r) => D.controles.some((k) => k.requerimiento === r.id))]);
+  const req = lleno([D.requerimientos.some((r) => r.id.startsWith("RF")), ["seguridad", "disponibilidad", "rendimiento"].every((t) => rnf.some((r) => r.tipo === t)), rnf.length && rnf.every((r) => D.controles.some((k) => ligado(k, r.id)))]);
   const cloud = lleno([D.cloud.fuentes.filter((f) => f.fecha).length >= 2, D.cloud.fuentes.every((f) => f.beneficios && f.limitaciones && f.riesgos), D.cloud.seleccion, D.cloud.justificacion]);
   const K = D.controles, nist = lleno([K.length, new Set(K.map((k) => k.capa)).size === 4, K.every((k) => k.requerimiento), K.length && K.every((k) => k.estado === "implementado")]);
   const impl = lleno([lintReglas().every((l) => l.ok), ds.zona && ds.justificacion, ds.respaldo, ds.restauracion, ds.snapshots, D.bitacora.length, D.bitacora.every((b) => b.responsable)]);
@@ -173,29 +173,38 @@ function prob() {
 }
 
 /* ---------- 5 · REQUERIMIENTOS (los controles asociados se calculan desde NIST) ---------- */
+const TIPOS_RNF = ["seguridad", "disponibilidad", "rendimiento", "auditoría", "privacidad", "mantenibilidad", "usabilidad", "escalabilidad"];
 function req() {
-  const ctl = (id) => D.controles.filter((k) => k.requerimiento === id).map((k) => k.codigo);
-  const fila = (r) => `<span class="ctl-asoc">${ctl(r.id).map((c) => `<span class="estado ok">${c}</span>`).join(" ") || `<span class="estado mal">sin control</span>`}</span>`;
+  const ctl = (id) => D.controles.filter((k) => ligado(k, id)).map((k) => k.codigo);
+  const fila = (r) => `<div class="chips">${ctl(r.id).map((c) => `<span class="chip ok" title="${infoCtl(c).nombre}">${c}<button data-desliga="${c}" data-r="${r.id}" aria-label="Quitar ${c}">×</button></span>`).join("") || `<span class="estado mal">sin control</span>`}
+    <select class="inl mas" data-liga="${r.id}">${opcionesControl(r)}</select></div>${chipsRecomendados(r)}`;
   const RF = () => D.requerimientos.filter((r) => r.id.startsWith("RF")), RNF = () => D.requerimientos.filter((r) => r.id.startsWith("RNF"));
-  const sub = (pref) => ({ lista: () => D.requerimientos.filter((r) => r.id.startsWith(pref)) });
-  $("vista").innerHTML = cab("req", "Requerimientos", "Qué debe hacer el sistema y con qué calidad", "<b>Automático:</b> la columna de controles se llena sola cuando ligas un control a un requerimiento en Controles NIST.") + `<div class="grid">
+  const tiposUsados = [...new Set(RNF().map((r) => r.tipo))];
+  const txt = (r) => `<textarea class="celda desc" rows="2" data-rq="${r.id}" data-k="texto">${(r.texto || "").replace(/</g, "&lt;")}</textarea>`;
+  $("vista").innerHTML = cab("req", "Requerimientos", "Qué debe hacer el sistema y con qué calidad", "<b>Automático:</b> en la columna de controles eliges el control NIST que protege cada requerimiento; también se puede ligar desde Controles NIST.") + `<div class="grid">
     <div class="mosaicos"><div class="mosaico s"><div class="n">${RF().length}</div><div class="e">funcionales</div><div class="d">QUÉ HACE LA TIENDA</div></div>
-      <div class="mosaico t"><div class="n">${RNF().length}</div><div class="e">no funcionales</div><div class="d">SEGURIDAD · DISPONIBILIDAD · RENDIMIENTO</div></div>
-      <div class="mosaico p"><div class="n">${RNF().filter((r) => !ctl(r.id).length).length}</div><div class="e">RNF sin control</div><div class="d">SE RESUELVE EN CONTROLES NIST</div></div>
-      <div class="mosaico q"><div class="n">${["seguridad", "disponibilidad", "rendimiento"].filter((t) => RNF().some((r) => r.tipo === t)).length}<small>/3</small></div><div class="e">tipos de RNF</div><div class="d">SEGURIDAD · DISP. · REND.</div></div></div>
-    <div class="vidrio tarjeta"><h2>Requerimientos funcionales (RF)</h2><p class="sub">Se escriben directo en la tabla</p><div class="tabla-c"><table><thead><tr><th>ID</th><th>Descripción</th><th>Controles asociados</th><th></th></tr></thead><tbody id="tRF"></tbody></table></div>
+      <div class="mosaico t"><div class="n">${RNF().length}</div><div class="e">no funcionales</div><div class="d">CON QUÉ CALIDAD Y SEGURIDAD</div></div>
+      <div class="mosaico p"><div class="n">${RNF().filter((r) => !ctl(r.id).length).length}</div><div class="e">RNF sin control</div><div class="d">ELIGE UNO EN LA COLUMNA CONTROLES</div></div>
+      <div class="mosaico q"><div class="n">${tiposUsados.length}</div><div class="e">tipos de RNF</div><div class="d">${tiposUsados.join(" · ").toUpperCase() || "—"}</div></div></div>
+    <div class="vidrio tarjeta"><h2>Requerimientos funcionales (RF)</h2><p class="sub">Lo que la tienda hace</p><div class="tabla-c"><table class="t-req"><thead><tr><th>ID</th><th>Descripción</th><th>Controles asociados</th><th></th></tr></thead><tbody id="tRF"></tbody></table></div>
       <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn pri" data-nuevo="RF">Añadir RF</button></div></div>
-    <div class="vidrio tarjeta"><h2>Requerimientos no funcionales (RNF)</h2><p class="sub">Seguridad, disponibilidad y rendimiento</p><div class="tabla-c"><table><thead><tr><th>ID</th><th>Tipo</th><th>Descripción</th><th>Controles asociados</th><th></th></tr></thead><tbody id="tRNF"></tbody></table></div>
+    <div class="vidrio tarjeta"><h2>Requerimientos no funcionales (RNF)</h2><p class="sub">Con qué calidad y seguridad lo hace</p><div class="tabla-c"><table class="t-req"><thead><tr><th>ID</th><th>Tipo</th><th>Descripción</th><th>Controles asociados</th><th></th></tr></thead><tbody id="tRNF"></tbody></table></div>
       <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn pri" data-nuevo="RNF">Añadir RNF</button></div></div>
   </div>`;
   const pinta = () => {
-    $("tRF").innerHTML = RF().map((r) => `<tr><td>${r.id}</td><td><input class="celda" data-rq="${r.id}" data-k="texto" value="${r.texto.replace(/"/g, "&quot;")}"></td><td>${fila(r)}</td><td><button class="btn mini" data-qr="${r.id}">Quitar</button></td></tr>`).join("");
-    $("tRNF").innerHTML = RNF().map((r) => `<tr><td>${r.id}</td><td><select class="inl" data-rq="${r.id}" data-k="tipo">${["seguridad", "disponibilidad", "rendimiento"].map((t) => `<option ${t === r.tipo ? "selected" : ""}>${t}</option>`).join("")}</select></td><td><input class="celda" data-rq="${r.id}" data-k="texto" value="${r.texto.replace(/"/g, "&quot;")}"></td><td>${fila(r)}</td><td><button class="btn mini" data-qr="${r.id}">Quitar</button></td></tr>`).join("");
+    $("tRF").innerHTML = RF().map((r) => `<tr><td>${r.id}</td><td>${txt(r)}</td><td>${fila(r)}</td><td><button class="btn mini" data-qr="${r.id}">Quitar</button></td></tr>`).join("");
+    $("tRNF").innerHTML = RNF().map((r) => `<tr><td>${r.id}</td><td><select class="inl" data-rq="${r.id}" data-k="tipo">${[...new Set(TIPOS_RNF.concat(r.tipo || []))].map((t) => `<option ${t === r.tipo ? "selected" : ""}>${t}</option>`).join("")}</select></td><td>${txt(r)}</td><td>${fila(r)}</td><td><button class="btn mini" data-qr="${r.id}">Quitar</button></td></tr>`).join("");
     $("vista").querySelectorAll("[data-rq]").forEach((el) => (el.oninput = el.onchange = () => (D.requerimientos.find((r) => r.id === el.dataset.rq)[el.dataset.k] = el.value)));
-    $("vista").querySelectorAll("[data-qr]").forEach((b) => (b.onclick = () => { D.requerimientos.splice(D.requerimientos.findIndex((r) => r.id === b.dataset.qr), 1); req(); menu("req"); }));
+    $("vista").querySelectorAll("[data-qr]").forEach((b) => (b.onclick = () => { D.requerimientos.splice(D.requerimientos.findIndex((r) => r.id === b.dataset.qr), 1); D.controles.forEach((k) => ponerReqs(k, reqsDe(k).filter((x) => x !== b.dataset.qr))); req(); menu("req"); }));
+    const re = () => { const y = scrollY; req(); menu("req"); scrollTo(0, y); };
+    $("vista").querySelectorAll("[data-liga]").forEach((s) => (s.onchange = () => { if (!s.value) return; ligarControl(s.value, s.dataset.liga); aviso(`${s.value} protege ahora a ${s.dataset.liga}`); re(); }));
+    $("vista").querySelectorAll("[data-desliga]").forEach((b) => (b.onclick = () => { desligarControl(b.dataset.desliga, b.dataset.r); re(); }));
+    $("vista").querySelectorAll("[data-rec]").forEach((b) => (b.onclick = () => { ligarControl(b.dataset.rec, b.dataset.r); aviso(`${b.dataset.rec} protege ahora a ${b.dataset.r}`); re(); }));
+    /* al terminar de escribir o cambiar el tipo, se recalculan las recomendaciones */
+    $("vista").querySelectorAll("[data-rq]").forEach((el) => el.addEventListener("change", re));
   };
   pinta();
-  $("vista").querySelectorAll("[data-nuevo]").forEach((b) => (b.onclick = () => { const p = b.dataset.nuevo, n = D.requerimientos.filter((r) => r.id.startsWith(p + "-")).length + 1;
+  $("vista").querySelectorAll("[data-nuevo]").forEach((b) => (b.onclick = () => { const p = b.dataset.nuevo, usados = D.requerimientos.filter((r) => r.id.startsWith(p + "-")).map((r) => +r.id.split("-")[1]), n = (usados.length ? Math.max(...usados) : 0) + 1;
     D.requerimientos.push({ id: `${p}-${String(n).padStart(2, "0")}`, tipo: p === "RF" ? "funcional" : "seguridad", texto: "", control: null }); req(); menu("req"); }));
 }
 
@@ -342,7 +351,7 @@ async function armarDocumento() {
       <p>Sistema: ${p.urlSistema}<br>Repositorio: ${p.urlRepo}</p><p>Generado el ${new Date().toLocaleDateString("es-CL")}</p><p class="hash">SHA-256: ${h}</p></section>
     <h2>1. Planificación</h2>${tabla(["Hito", "Nombre", "Fecha"], D.hitos.map((x) => [x.id, x.nombre, x.fecha]))}${tabla(["ID", "Tarea", "Rol", "Responsable", "Inicio", "Término", "Depende", "Estado"], D.tareas.map((t) => [t.id, t.nombre, t.rol, t.responsable, t.inicio, t.termino, t.dependeDe || "—", t.estado]))}
     <h2>2. Problemática y requerimientos</h2><p>${pr.contexto}</p><p><b>Impacto:</b> ${pr.impacto}</p>${tabla(["ID", "Actor", "Rol", "Necesidad", "Impacto"], pr.actores.map((a) => [a.id, a.actor, a.rol, a.necesidad, a.impacto]))}
-      ${tabla(["ID", "Característica", "Decisión de diseño"], pr.caracteristicas.map((c) => [c.id, c.caracteristica, c.decision]))}${tabla(["ID", "Tipo", "Requerimiento", "Controles"], D.requerimientos.map((r) => [r.id, r.tipo, r.texto, D.controles.filter((k) => k.requerimiento === r.id).map((k) => k.codigo).join(", ") || "—"]))}
+      ${tabla(["ID", "Característica", "Decisión de diseño"], pr.caracteristicas.map((c) => [c.id, c.caracteristica, c.decision]))}${tabla(["ID", "Tipo", "Requerimiento", "Controles"], D.requerimientos.map((r) => [r.id, r.tipo, r.texto, D.controles.filter((k) => ligado(k, r.id)).map((k) => k.codigo).join(", ") || "—"]))}
       ${tabla(["ID", "Tipo", "Descripción", "Impacto en la arquitectura"], pr.dependencias.map((d) => [d.id, d.tipo, d.descripcion, d.impacto]))}
     <h2>3. Análisis cloud</h2>${tabla(["Proveedor", "Servicio", "Costo mensual (USD)", "Fecha de consulta", "Beneficios", "Limitaciones", "Riesgos"], D.cloud.fuentes.map((f) => [f.proveedor, PRECIOS[f.proveedor]?.maquina || "", PRECIOS[f.proveedor] ? Object.values(costo(f.proveedor)).reduce((a, b) => a + b, 0).toFixed(2) : "", f.fecha, f.beneficios, f.limitaciones, f.riesgos]))}<p><b>Selección:</b> ${D.cloud.seleccion || "—"}. ${D.cloud.justificacion}</p>
     <h2>4. Controles NIST SP 800-53 Rev. 5</h2>${tabla(["Código", "Control", "Riesgo", "Punto de aplicación", "Capa", "Requerimiento", "Estado"], D.controles.map((k) => { const c = infoCtl(k.codigo); return [k.codigo, c.nombre, c.riesgo, c.punto, k.capa, k.requerimiento, k.estado]; }))}
@@ -361,7 +370,7 @@ function resumenExtra() {
     ["Portada", "proyecto", [["Datos de portada (autora, número de lista, URL del sistema y del repositorio)", p.estudiante && p.lista && p.urlSistema && p.urlRepo]]],
     ["Planificación", "plan", [["Todas las tareas tienen rol, responsable, fechas y estado", T.every((t) => t.rol && t.responsable && t.inicio && t.termino && t.estado)], ["Hay tareas de administración, desarrollo y auditoría", ["administración", "desarrollo", "auditoría"].every((r) => T.some((t) => t.rol === r))]]],
     ["Problemática", "prob", [["Contexto, impacto y actores con su impacto", pr.contexto && pr.impacto && pr.actores.length && pr.actores.every((a) => a.impacto)], ["Características ligadas a decisiones de diseño", pr.caracteristicas.length && pr.caracteristicas.every((c) => c.decision)], ["Dependencias y limitaciones con impacto", pr.dependencias.length && pr.dependencias.every((d) => d.impacto)]]],
-    ["Requerimientos", "req", [["RF y RNF de seguridad, disponibilidad y rendimiento", D.requerimientos.some((r) => r.id.startsWith("RF")) && ["seguridad", "disponibilidad", "rendimiento"].every((t) => rnf.some((r) => r.tipo === t))], ["Cada RNF ligado a un control NIST", rnf.every((r) => D.controles.some((k) => k.requerimiento === r.id))]]],
+    ["Requerimientos", "req", [["RF y RNF de seguridad, disponibilidad y rendimiento", D.requerimientos.some((r) => r.id.startsWith("RF")) && ["seguridad", "disponibilidad", "rendimiento"].every((t) => rnf.some((r) => r.tipo === t))], ["Cada RNF ligado a un control NIST", rnf.every((r) => D.controles.some((k) => ligado(k, r.id)))]]],
     ["Análisis cloud", "cloud", [["Costo con fuente y fecha de consulta", D.cloud.fuentes.filter((f) => f.fecha).length >= 2], ["Beneficios, limitaciones y riesgos por proveedor", D.cloud.fuentes.every((f) => f.beneficios && f.limitaciones && f.riesgos)], ["Selección justificada", D.cloud.seleccion && D.cloud.justificacion]]],
     ["Controles NIST", "nist", [["Cada control con requerimiento", D.controles.length && D.controles.every((k) => k.requerimiento)], ["Las cuatro capas tienen controles", new Set(D.controles.map((k) => k.capa)).size === 4]]],
     ["Implementación", "impl", [["Security Groups sin 22 ni 3306 abiertos a Internet", lintReglas().every((l) => l.ok)], ["Zona justificada, respaldo, restauración y snapshots", ds.justificacion && ds.respaldo && ds.restauracion && ds.snapshots], ["Bitácora con responsable y evidencia", D.bitacora.length && D.bitacora.every((b) => b.responsable && b.evidencia)]]],
@@ -385,7 +394,7 @@ function avisosNimbi() {
   const prox = T.filter((t) => t.estado !== "completada").sort((x, y) => x.termino.localeCompare(y.termino));
   lintReglas().filter((l) => !l.ok).forEach((l) => a.push({ t: "riesgo", h: l.msg, ir: "impl" }));
   if (D.topologia.rutaTransitoria) a.push({ t: "riesgo", h: "La <b>ruta transitoria</b> de bd-09 sigue activa: quítala antes del go-live.", ir: "impl" });
-  D.requerimientos.filter((r) => r.id.startsWith("RNF") && !D.controles.some((k) => k.requerimiento === r.id)).slice(0, 2).forEach((r) => a.push({ t: "falta", h: `<b>${r.id}</b> no tiene control NIST asociado.`, ir: "nist" }));
+  D.requerimientos.filter((r) => r.id.startsWith("RNF") && !D.controles.some((k) => ligado(k, r.id))).slice(0, 2).forEach((r) => a.push({ t: "falta", h: `<b>${r.id}</b> no tiene control NIST asociado.`, ir: "nist" }));
   if (prox[0]) a.push({ t: "hoy", h: `Hoy toca <b>${prox[0].id}</b>: ${prox[0].nombre.toLowerCase()}.`, ir: "plan" });
   const vac = MODS.find((m) => S[m.id] === 0); if (vac) a.push({ t: "falta", h: `<b>${vac.nom}</b> está vacía.`, ir: vac.id });
   return a;

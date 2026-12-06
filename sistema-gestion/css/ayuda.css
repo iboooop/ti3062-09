@@ -33,3 +33,54 @@
 .carpeta-est.pausa{background:var(--p-1)} .carpeta-est.pausa i{background:var(--p-4)}
 .carpeta-est b{text-transform:capitalize}
 .carpeta-est span{color:var(--suave)}
+
+/* ================= v13 · controles NIST en 3 pasos y requerimientos con controles ================= */
+.ruta-nist{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px #fff,0 0 0 1px var(--linea)}
+.ruta-nist>i{flex:1;min-width:20px;height:1px;background:linear-gradient(90deg,var(--s-2),var(--p-2))}
+.paso-n{display:flex;align-items:center;gap:10px}
+.paso-n>span{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:400 18px var(--f-retro);color:var(--s-txt);
+  background:radial-gradient(circle at 35% 30%,#fff 0 25%,var(--s-1) 60%,color-mix(in srgb,var(--s) 40%,white));box-shadow:0 0 0 1px var(--s-2),0 2px 5px color-mix(in srgb,var(--s-4) 18%,transparent)}
+.paso-n b{display:block;font-size:13.5px;color:var(--oscuro)} .paso-n small{font-size:11.5px;color:var(--suave)}
+.paso-tit{margin:10px 2px -2px}
+.paso-tit .paso-n>span{width:34px;height:34px;font-size:20px}
+.paso-tit .paso-n b{font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:3px;padding:2px 4px 2px 9px;border-radius:999px;font:400 13px var(--f-retro);letter-spacing:.5px;color:var(--t-txt);background:var(--t-1);box-shadow:inset 0 0 0 1px var(--t-2)}
+.chip button{width:18px;height:18px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--suave);cursor:pointer;font-size:13px;line-height:1}
+.chip button:hover{background:#fff;color:var(--p-txt)}
+select.mas{max-width:150px;font-size:11.5px;padding:2px 6px;color:var(--suave)}
+.t-req td{vertical-align:top}
+.t-req textarea.desc{width:100%;min-width:260px;resize:vertical;font-size:13px;line-height:1.4}
+.t-req td:nth-child(2):has(select){width:150px}
+.otro-ctl{margin-top:14px;padding:10px 12px;border-radius:14px;background:var(--q-1);box-shadow:inset 0 0 0 1px var(--q-2)}
+.otro-ctl summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--q-txt)}
+.otro-ctl .ficha-grid{margin-top:10px}
+td.vacio{text-align:center;color:var(--suave);font-style:italic;padding:16px}
+.niv.dos li{grid-template-columns:96px 1fr}
+.niv.dos li b{color:var(--s-txt)}
+label.interruptor .q-ayuda{margin-left:6px}
+
+/* ================= v13 · recomendados y sección NIST simple ================= */
+.recs{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
+.recs>span{font:400 11px var(--f-retro);letter-spacing:1px;color:var(--suave)}
+.rec{display:inline-flex;align-items:baseline;gap:5px;padding:3px 9px;border-radius:999px;cursor:pointer;font:700 11.5px var(--f-cuerpo);color:var(--q-txt);
+  border:1px dashed color-mix(in srgb,var(--q) 80%,var(--q-4));background:#fff}
+.rec small{font-weight:400;color:var(--suave)}
+.rec:hover{background:var(--q-1);border-style:solid}
+.chip.impl{background:var(--t-1)}
+.que-hago{padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px var(--linea);font-size:13px}
+.que-hago p{margin:8px 0 0}
+.flujo-n{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.flujo-n i{font-style:normal;color:var(--suave)}
+.fn{padding:6px 12px;border-radius:12px;font-weight:700;font-size:12.5px}
+.fn small{display:block;font-weight:400;font-size:11px;color:var(--suave)}
+.fn.r{background:var(--s-1);color:var(--s-txt)} .fn.c{background:var(--q-1);color:var(--q-txt)} .fn.p{background:var(--t-1);color:var(--t-txt)}
+.rq-lista{display:grid;gap:8px}
+.rq-fila{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:start;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px var(--linea)}
+.rq-fila.falta{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p) 70%,white),inset 3px 0 0 var(--p)}
+.rq-id b{display:block;font-size:13px;color:var(--s-txt)} .rq-id small{font:400 11px var(--f-retro);letter-spacing:1px;color:var(--suave);text-transform:uppercase}
+.rq-tx{font-size:13px;line-height:1.45}
+.cat-plegado{border-radius:18px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px var(--linea);padding:4px}
+.cat-plegado>summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--s-txt);font-size:13.5px}
+.cat-plegado[open]>summary{border-bottom:1px dashed var(--linea);margin-bottom:6px}
+@media (max-width:900px){.rq-fila{grid-template-columns:minmax(0,1fr)}}
