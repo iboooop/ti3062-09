@@ -423,9 +423,9 @@
       {
         "c": "Costo mensual",
         "peso": 25,
-        "AWS": 0,
-        "Azure": 0,
-        "Google Cloud": 0,
+        "AWS": 4,
+        "Azure": 5,
+        "Google Cloud": 5,
         "auto": true
       },
       {
@@ -447,23 +447,23 @@
       {
         "proveedor": "AWS",
         "fecha": "",
-        "beneficios": "",
-        "limitaciones": "",
-        "riesgos": ""
+        "beneficios": "VPC y Security Groups con control fino; es la cuenta que ya tienes",
+        "limitaciones": "Cobra la IP pública aparte",
+        "riesgos": "Un error en un SG puede exponer la base de datos"
       },
       {
         "proveedor": "Azure",
         "fecha": "",
-        "beneficios": "",
-        "limitaciones": "",
-        "riesgos": ""
+        "beneficios": "Precio igual a AWS; buena integración con Microsoft",
+        "limitaciones": "Sin cuenta disponible para el proyecto",
+        "riesgos": "Habría que crear y configurar una cuenta desde cero"
       },
       {
         "proveedor": "Google Cloud",
         "fecha": "",
-        "beneficios": "",
-        "limitaciones": "",
-        "riesgos": ""
+        "beneficios": "El más barato en cómputo",
+        "limitaciones": "Sin cuenta disponible; máquina con vCPU compartida",
+        "riesgos": "Rendimiento variable en horas de alta demanda"
       }
     ],
     "justificacion": ""
@@ -798,5 +798,25 @@
       "evidencia": ""
     }
   ],
-  "historial": []
+  "historial": [],
+  "documento": {
+    "subtitulo": "infraestructura segura en la nube",
+    "intros": {
+      "s1": "Hitos y tareas del proyecto, con responsable, fechas, dependencias y estado.",
+      "s2": "Situación actual de la tienda, a quién afecta y qué debe cumplir la solución.",
+      "s3": "Comparación de proveedores por servicio, seguridad, disponibilidad y costo, y la decisión tomada.",
+      "s4": "Controles de seguridad aplicados: qué riesgo cubren, dónde se aplican y qué requerimiento atienden.",
+      "s5": "Infraestructura construida, reglas de red, respaldo y registro de cada configuración.",
+      "s6": "Pruebas que comprueban que los controles funcionan, con su resultado y evidencia.",
+      "s7": "Estado de la seguridad según confidencialidad, integridad y disponibilidad, riesgos que permanecen y mejoras."
+    },
+    "prioridad": {
+      "explicacion": "Se cruza el impacto (cuánto daño produce si la necesidad no se cumple) con la urgencia (para cuándo hace falta), según la matriz de prioridad de ITIL.",
+      "critica": "Si falla, se filtran datos o la tienda se cae. Va primero y se prueba antes de abrir.",
+      "alta": "Duele, pero la tienda sigue funcionando. Se resuelve en este proyecto.",
+      "media": "Hace la operación más cómoda y ordenada. Se planifica.",
+      "baja": "Deseable. Queda anotada como mejora futura."
+    },
+    "cierre": "documento generado con Nimbus Vault"
+  }
 }
