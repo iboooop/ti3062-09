@@ -42,7 +42,7 @@ flowchart LR
 ```
 
 - **Registra** todo el proyecto: plan de trabajo, problemática, requerimientos, análisis de proveedores cloud, controles NIST SP 800-53 Rev. 5, bitácora de implementación, evidencias, pruebas y evaluación final.
-- **Guarda** automáticamente en el navegador y permite exportar o importar los datos como `data/proyecto-09.json`.
+- **Guarda** automáticamente en el navegador y permite exportar o importar los datos como `data/proyecto-09.json`. Al abrir el sitio publicado por primera vez, carga ese archivo.
 - **Genera** el documento técnico en PDF a partir de los datos, con una huella SHA-256 para verificar que no cambió.
 - **Revisa** el proyecto: avisa qué falta en cada sección, detecta reglas de red inseguras, valida IPs y detecta secretos al pegar salidas de terminal.
 
@@ -121,7 +121,7 @@ ti3062-09/
 │   │   ├── cloud-nist.js         → análisis cloud y catálogo NIST SP 800-53 Rev. 5
 │   │   ├── secciones.js          → secciones 2–12, guardado, JSON, PDF y SHA-256
 │   │   ├── topologia.js          → topología editable con análisis en vivo
-│   │   ├── migracion.js          → actualiza datos guardados antiguos
+│   │   ├── carga.js              → carga el proyecto publicado en data/
 │   │   ├── arranque.js           → router de secciones e inicio
 │   │   ├── inicio-tema.js        → aplica el tema guardado en la pantalla de inicio
 │   │   ├── inicio.js             → selector de paletas y paso al sistema
