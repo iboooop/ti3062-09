@@ -36,9 +36,13 @@ async function escribirJSON() {
 async function conectarCarpeta() {
   try {
     let dir = await showDirectoryPicker({ id: "repo-data", mode: "readwrite" });
+    /* acepta la carpeta data, sistema-gestion o la raíz del repo, y llega sola a sistema-gestion/data */
     if (dir.name !== "data") {
-      if (dir.name === "sistema-gestion") dir = await dir.getDirectoryHandle("data", { create: true });
-      else { aviso(`Elegiste "${dir.name}". Elige la carpeta sistema-gestion/data de tu repo`); return; }
+      const sub = async (d, n) => { try { return await d.getDirectoryHandle(n); } catch (e) { return null; } };
+      const sg = dir.name === "sistema-gestion" ? dir : await sub(dir, "sistema-gestion");
+      const data = sg ? await sub(sg, "data") : null;
+      if (!data) { aviso(`En "${dir.name}" no encontré sistema-gestion/data. Elige esa carpeta de tu repo`); return; }
+      dir = data;
     }
     await idbCarpeta("guardar", dir);
     CARPETA.dir = dir; CARPETA.ultimo = ""; CARPETA.estado = "conectada";
