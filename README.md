@@ -71,6 +71,7 @@ flowchart LR
 
 1. Entra a https://ti3062-09.pages.dev o abre `sistema-gestion/index.html` en el navegador.
 2. Recorre las secciones en orden con el menú lateral. Los cambios se guardan solos.
+   - Al trabajar en el propio computador (Chrome o Edge), en **Documento y datos → Carpeta del repositorio** se puede conectar `sistema-gestion/data`: desde ahí `proyecto-09.json` se actualiza solo y basta con hacer commit y push.
 3. En **Documento y datos**:
    - **Exportar** descarga `proyecto-09.json` (respaldo del proyecto).
    - **Importar** carga un JSON exportado antes.
@@ -113,6 +114,7 @@ ti3062-09/
 │   │   ├── paletas.css           → las 5 paletas del sistema
 │   │   ├── escena.css            → fondo animado
 │   │   ├── documento.css         → diseño del documento técnico e impresión en A4
+│   │   ├── ayuda.css             → globos de ayuda "?"
 │   │   └── inicio.css            → pantalla de inicio
 │   ├── js/
 │   │   ├── datos.js              → datos de ejemplo iniciales
@@ -124,6 +126,9 @@ ti3062-09/
 │   │   ├── topologia.js          → topología editable con análisis en vivo
 │   │   ├── carga.js              → carga el proyecto publicado en data/
 │   │   ├── documento.js          → arma el documento técnico desde los datos y lo imprime en PDF
+│   │   ├── ayuda.js              → ayudas "?" y matriz de prioridad impacto × urgencia
+│   │   ├── textos-documento.js   → textos del PDF guardados como datos
+│   │   ├── carpeta-repo.js       → escribe proyecto-09.json en la carpeta del repo (Chrome/Edge, local)
 │   │   ├── arranque.js           → router de secciones e inicio
 │   │   ├── inicio-tema.js        → aplica el tema guardado en la pantalla de inicio
 │   │   ├── inicio.js             → selector de paletas y paso al sistema

@@ -39,6 +39,8 @@ function topologiaParaDocumento() {
 }
 
 async function armarDocumento() {
+  asegurarTextos();
+  const T = D.documento;
   const p = D.proyecto, I = D.infra, pr = D.problematica, h = await huella();
   const oculta = (s) => ($("oIp")?.checked !== false ? String(s).replace(/(\d+\.\d+)\.\d+\.\d+/g, "$1.x.x") : s);
   let nT = 0, nF = 0;
@@ -53,7 +55,7 @@ async function armarDocumento() {
     ["Implementación y evidencias", "Infraestructura construida, reglas de red, respaldo y registro de cada configuración."],
     ["Validación", "Pruebas que comprueban que los controles funcionan, con su resultado y evidencia."],
     ["Evaluación final", "Estado de la seguridad según confidencialidad, integridad y disponibilidad, riesgos que permanecen y mejoras."]];
-  const cabSec = (i) => `<header class="d-h"><span class="d-n">${i}</span><div><div class="d-et">SECCIÓN ${i}</div><h2>${SEC[i - 1][0]}</h2></div>${RIZO}</header><p class="d-intro">${SEC[i - 1][1]}</p>`;
+  const cabSec = (i) => `<header class="d-h"><span class="d-n">${i}</span><div><div class="d-et">SECCIÓN ${i}</div><h2>${SEC[i - 1][0]}</h2></div>${RIZO}</header><p class="d-intro">${escDoc(T.intros["s" + i])}</p>`;
   const ficha = [["Autora", `${p.estudiante} · N° de lista ${p.lista}`], ["Carrera", `${p.carrera || ""} · ${p.institucion || ""}`], ["Asignatura", p.asignatura], ["Docente", p.docente],
     ["Sistema", p.urlSistema], ["Repositorio", p.urlRepo], ["Fecha", new Date().toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" })]].filter((x) => x[1]);
   const totalCosto = (prov) => (PRECIOS[prov] ? Object.values(costo(prov)).reduce((a, b) => a + b, 0).toFixed(2) : "");
@@ -63,7 +65,7 @@ async function armarDocumento() {
     <div class="d-port-in">
       <div class="d-et">DOCUMENTO TÉCNICO</div>
       <h1>${escDoc(p.titulo)}</h1>
-      <div class="d-sub">${escDoc(p.tienda)} · infraestructura segura en la nube</div>
+      <div class="d-sub">${escDoc(p.tienda)}${T.subtitulo ? " · " + escDoc(T.subtitulo) : ""}</div>
       ${DIVISOR}
       <table class="d-ficha">${ficha.map(([k, v]) => `<tr><th>${k}</th><td>${escDoc(v)}</td></tr>`).join("")}</table>
     </div>
@@ -71,7 +73,7 @@ async function armarDocumento() {
   </section>
 
   <section class="d-indice"><div class="d-et">CONTENIDO</div>${DIVISOR}
-    <ol>${SEC.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol>
+    <ol>${SEC.map(([t], i) => `<li><b>${t}</b><span>${escDoc(T.intros["s" + (i + 1)])}</span></li>`).join("")}</ol>
   </section>
 
   <section class="d-sec">${cabSec(1)}
@@ -85,6 +87,8 @@ async function armarDocumento() {
     ${tabla("Actores", ["ID", "Actor", "Rol", "Necesidad", "Impacto"], pr.actores.map((a) => [a.id, a.actor, a.rol, a.necesidad, a.impacto]))}
     ${tabla("Procesos afectados", ["ID", "Proceso", "Descripción", "Afectación"], (pr.procesos || []).map((x) => [x.id, x.proceso, x.descripcion, x.afectacion]))}
     ${tabla("Necesidades críticas", ["ID", "Necesidad", "Descripción", "Prioridad"], (pr.necesidades || []).map((x) => [x.id, x.necesidad, x.descripcion, x.prioridad]))}
+    <div class="d-prio"><div class="d-prio-mz">${matrizHTML()}</div><div><b>Cómo se asigna la prioridad.</b> ${escDoc(T.prioridad.explicacion)}
+      <ul>${Object.entries(textosPrioridad()).map(([n, t]) => `<li><b>${n}:</b> ${escDoc(t)}</li>`).join("")}</ul></div></div>
     ${tabla("Características clave y decisiones de diseño", ["ID", "Característica", "Decisión de diseño"], pr.caracteristicas.map((c) => [c.id, c.caracteristica, c.decision]))}
     ${tabla("Dependencias y limitaciones", ["ID", "Tipo", "Descripción", "Impacto en la arquitectura"], pr.dependencias.map((d) => [d.id, d.tipo, d.descripcion, d.impacto]))}
     <h3>Requerimientos</h3>
@@ -119,7 +123,7 @@ async function armarDocumento() {
     ${tabla("Riesgos residuales", ["ID", "Riesgo", "Impacto", "Nivel", "NIST", "Mejora"], D.riesgos.map((r) => [r.id, r.riesgo, r.impacto, r.nivel, r.control, r.mejora]))}
     ${tabla("Coherencia con Gobierno TI", ["Ámbito", "Cómo se cumple"], Object.entries(D.evaluacion.gobiernoTI))}
     ${tabla("Mejoras propuestas", ["ID", "Acción", "Control", "Evidencia esperada"], D.mejoras.map((m) => [m.id, m.accion, m.control, m.evidencia]))}
-    <div class="d-fin">${DIVISOR}<p>${escDoc(p.tienda)} · documento generado con Nimbus Vault</p></div>
+    <div class="d-fin">${DIVISOR}<p>${escDoc(p.tienda)}${T.cierre ? " · " + escDoc(T.cierre) : ""}</p></div>
   </section>
 </div>`;
 }

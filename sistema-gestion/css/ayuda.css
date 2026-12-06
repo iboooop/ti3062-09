@@ -1,0 +1,35 @@
+/* ayuda.css · ayudas "?" junto a los títulos y matriz de prioridad impacto × urgencia */
+/* ================= v11 · ayudas "?" ================= */
+.q-ayuda{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:8px;padding:0;border-radius:50%;vertical-align:2px;cursor:pointer;
+  font:700 12px var(--f-cuerpo);color:var(--s-txt);border:1px solid #fff;
+  background:radial-gradient(circle at 35% 30%,#fff 0 30%,var(--s-1) 60%,color-mix(in srgb,var(--s) 35%,white));
+  box-shadow:0 0 0 1px var(--s-2),0 2px 5px color-mix(in srgb,var(--s-4) 18%,transparent)}
+.q-ayuda:hover{box-shadow:0 0 0 1px var(--s),0 0 8px var(--brillo)}
+#ayudaPop{position:fixed;z-index:60;padding:14px 16px;border-radius:16px;color:var(--texto);font-size:12.5px;line-height:1.45;
+  background:linear-gradient(180deg,#fff 0%,#fff 60%,var(--s-1) 100%);border:1px solid #fff;
+  box-shadow:0 0 0 1px var(--s-2),0 12px 30px color-mix(in srgb,var(--s-4) 22%,transparent)}
+#ayudaPop>b{display:block;font-size:13.5px;color:var(--s-txt);margin-bottom:4px}
+#ayudaPop p{margin:0 0 8px}
+#ayudaPop .ej{padding:6px 10px;border-radius:10px;background:var(--q-1);font-size:12px}
+#ayudaPop .fuente{margin:8px 0 0;font-size:11px;color:var(--suave)}
+.mz{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));gap:4px;margin:6px 0 4px;font-size:11px;text-align:center}
+.mz-c{font:400 11px var(--f-retro);letter-spacing:1px;color:var(--suave);align-self:end}
+.mz-f{font:400 11px var(--f-retro);letter-spacing:1px;color:var(--suave);text-align:right;align-self:center;padding-right:4px}
+.mz-x{padding:7px 2px;border-radius:9px;font-weight:700;border:1px solid #fff}
+.mz-ejes{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--suave);margin-bottom:8px}
+.n-critica{background:color-mix(in srgb,var(--p) 70%,white);color:var(--p-txt)}
+.n-alta{background:color-mix(in srgb,var(--q) 70%,white);color:var(--q-txt)}
+.n-media{background:color-mix(in srgb,var(--s) 40%,white);color:var(--s-txt)}
+.n-baja{background:color-mix(in srgb,var(--t) 35%,white);color:var(--t-txt)}
+.niv{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.niv li{display:grid;grid-template-columns:12px 52px 1fr;gap:6px;align-items:baseline;font-size:12px}
+.niv i{width:10px;height:10px;border-radius:50%;align-self:center}
+.niv b{color:var(--oscuro);font-weight:700}
+
+/* ================= v12 · estado de la carpeta del repo ================= */
+.carpeta-est{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:var(--q-1);font-size:12.5px}
+.carpeta-est i{width:10px;height:10px;border-radius:50%;background:var(--suave)}
+.carpeta-est.ok{background:var(--t-1)} .carpeta-est.ok i{background:var(--t-4);box-shadow:0 0 6px var(--t)}
+.carpeta-est.pausa{background:var(--p-1)} .carpeta-est.pausa i{background:var(--p-4)}
+.carpeta-est b{text-transform:capitalize}
+.carpeta-est span{color:var(--suave)}

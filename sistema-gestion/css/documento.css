@@ -95,3 +95,12 @@
   #impresion{display:block!important;position:static!important}
   #impresion,#impresion *{visibility:visible!important}
 }
+
+/* leyenda de prioridad en el documento */
+.d-prio{display:grid;grid-template-columns:62mm 1fr;gap:8mm;align-items:start;margin:4px 0 14px;padding:10px 12px;border:1px solid var(--d-linea);border-radius:6px;font-size:8.8pt;break-inside:avoid}
+.d-prio ul{margin:4px 0 0;padding-left:14px}
+.d-prio li{margin:1px 0}
+.pdoc .mz{font-size:7.5pt;gap:3px}
+.pdoc .mz-x{padding:4px 1px;border-radius:6px}
+.pdoc .mz-c,.pdoc .mz-f{font-size:8pt}
+.pdoc .mz-ejes{flex-direction:column;gap:0;font-size:7.5pt;color:var(--d-suave)}
