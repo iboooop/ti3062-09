@@ -1,7 +1,7 @@
 /* topologia.js · temas, pie con enlaces y topología editable con análisis en vivo */
 /* ================= v9 · 5 temas · pie con enlaces · topología clara, editable y con recomendaciones ================= */
 const TEMAS_V9 = [["aurora", "aurora", "#e8b6c9", "#a6c8e0"], ["nube", "nube", "#f6c8de", "#a2d0ea"], ["playa", "playa", "#e6cdae", "#8fb4de"], ["salvia", "salvia", "#d5a7b4", "#b0beaf"], ["musgo", "musgo", "#e6c6dc", "#8c9d8d"]];
-setTimeout(function temasV9() {
+alListo(function temasV9() {
   const guardado = (() => { try { return localStorage.getItem("nv-tema"); } catch (e) { return null; } })();
   const html = document.documentElement;
   html.dataset.tema = TEMAS_V9.some((t) => t[0] === guardado) ? guardado : "aurora";
@@ -11,7 +11,7 @@ setTimeout(function temasV9() {
   pinta();
   ir(actual);
   $("temas").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; html.dataset.tema = b.dataset.t; try { localStorage.setItem("nv-tema", b.dataset.t); } catch (er) {} pinta(); ir(actual); };
-}, 0);
+});
 
 /* pie: botones 88×31 que llevan a los sitios oficiales */
 function pie() {

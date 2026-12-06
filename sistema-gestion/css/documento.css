@@ -1,0 +1,97 @@
+/* documento.css · documento técnico: diseño, armado desde los datos e impresión en PDF */
+/* ================= v11 · documento técnico: formal, minimalista y delicado ================= */
+/* aviso inferior (toast) con el mismo vidrio suave que el globo de ayuda */
+.toast{color:var(--texto)!important;font-weight:600!important;text-shadow:none!important;border:1px solid #fff!important;
+  background:linear-gradient(180deg,#ffffff 0%,#ffffff 46%,var(--s-1) 54%,color-mix(in srgb,var(--s) 22%,white) 100%)!important;
+  box-shadow:0 0 0 1px var(--s-2),0 6px 16px color-mix(in srgb,var(--s-4) 20%,transparent)!important}
+
+/* colores del documento: la paleta, muy diluida */
+.pdoc{--d-tx:#3e4350;--d-suave:#8a8f9c;--d-linea:color-mix(in srgb,var(--q) 35%,#ece9ee);
+  --d-rosa:color-mix(in srgb,var(--p) 75%,white);--d-cielo:color-mix(in srgb,var(--s) 70%,white);--d-lila:color-mix(in srgb,var(--q) 70%,white);
+  --d-tit:color-mix(in srgb,var(--s) 35%,#3e4350);
+  font:10.5pt/1.55 "Nunito",sans-serif;color:var(--d-tx);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pdoc p{margin:0 0 8px;text-align:justify;hyphens:auto}
+.pdoc .d-et{font:400 8pt "VT323",monospace;letter-spacing:3px;color:var(--d-suave)}
+.pdoc h3{font:300 12.5pt "NunitoL","Nunito",sans-serif;color:var(--d-tit);margin:14px 0 4px;letter-spacing:.3px}
+
+/* portada */
+.d-portada{position:relative;min-height:250mm;display:flex;flex-direction:column;justify-content:center;padding:0 10mm 0 26mm;break-after:page;overflow:hidden}
+.d-cinta{position:absolute;inset:0;width:100%;height:100%}
+.d-cinta .c1{stroke:var(--d-rosa);stroke-width:1.6}
+.d-cinta .c2{stroke:var(--d-cielo);stroke-width:1}
+.d-cinta .c3{stroke:var(--d-lila);stroke-width:1.4}
+.d-cinta .bur circle{fill:none;stroke:var(--d-cielo);stroke-width:.9}
+.d-port-in{position:relative}
+.d-portada h1{font:200 30pt/1.15 "NunitoL","Nunito",sans-serif;color:var(--d-tit);margin:10px 0 8px;letter-spacing:-.3px}
+.d-sub{font:300 13pt "NunitoL","Nunito",sans-serif;color:color-mix(in srgb,var(--p) 45%,#5b5560)}
+.d-div{display:block;width:160px;height:16px;margin:18px 0;stroke:var(--d-rosa);stroke-width:1;fill:none}
+.d-ficha{border-collapse:collapse;font-size:9.5pt;margin-top:6px}
+.d-ficha th,.d-ficha td{background:none!important;border:0!important;border-bottom:1px solid var(--d-linea)!important;box-shadow:none!important}
+.d-ficha th{font:400 8.5pt "VT323",monospace;letter-spacing:2px;color:var(--d-suave);text-align:left;padding:3px 18px 3px 0;text-transform:uppercase;vertical-align:top}
+.d-ficha td{padding:3px 0;color:var(--d-tx)}
+.d-huella{position:absolute;left:26mm;right:10mm;bottom:4mm;font:400 8pt "VT323",monospace;color:var(--d-suave);word-break:break-all}
+.d-huella span{display:block;letter-spacing:2px;margin-bottom:2px}
+
+/* índice */
+.d-indice{break-after:page;padding-top:8mm}
+.d-indice ol{list-style:none;counter-reset:s;margin:0;padding:0}
+.d-indice li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;column-gap:8px;padding:9px 0;border-bottom:1px solid var(--d-linea)}
+.d-indice li::before{content:counter(s);grid-row:span 2;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:300 11pt "NunitoL","Nunito";color:var(--d-tit);box-shadow:inset 0 0 0 1px var(--d-cielo)}
+.d-indice li b{font:400 12pt "NunitoL","Nunito";color:var(--d-tit)}
+.d-indice li span{font-size:9.5pt;color:var(--d-suave)}
+
+/* secciones */
+.d-sec{break-before:page}
+.d-indice + .d-sec{break-before:auto}
+.d-h{display:flex;align-items:center;gap:12px;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--d-linea)}
+.d-n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:200 17pt "NunitoL","Nunito";color:var(--d-tit);
+  background:radial-gradient(circle at 35% 30%,#fff 0 30%,color-mix(in srgb,var(--s) 14%,white));box-shadow:inset 0 0 0 1px var(--d-cielo)}
+.d-h h2{font:300 18pt/1.1 "NunitoL","Nunito",sans-serif;color:var(--d-tit);margin:2px 0 0}
+.d-rizo{margin-left:auto;width:30px;height:24px;stroke:var(--d-rosa);stroke-width:1.2}
+.d-intro{color:var(--d-suave);font-style:italic;margin-bottom:12px!important}
+
+/* tablas */
+.d-tabla{margin:10px 0 14px;break-inside:auto}
+.d-tabla.corta{break-inside:avoid}
+.d-tabla figcaption{break-after:avoid}
+.pdoc h3{break-after:avoid}
+.d-tabla figcaption,.d-fig figcaption{font:400 8.5pt "Nunito";color:var(--d-suave);margin-bottom:4px;letter-spacing:.2px}
+.d-fig figcaption{margin:4px 0 0;text-align:center}
+.d-tabla table{width:100%;border-collapse:collapse;font-size:9pt;line-height:1.4}
+.d-tabla.chica table{font-size:8pt}
+.d-tabla th{font:700 7.5pt "Nunito";letter-spacing:.8px;text-transform:uppercase;color:var(--d-tit);text-align:left;padding:6px 6px;
+  background:color-mix(in srgb,var(--q) 16%,white);border-top:1px solid var(--d-cielo);border-bottom:1px solid var(--d-cielo)}
+.d-tabla td{padding:5px 6px;border-bottom:1px solid var(--d-linea);vertical-align:top;word-break:normal;overflow-wrap:break-word;background:none!important}
+.d-tabla td.n{white-space:nowrap}
+.pdoc table td,.pdoc table th{font-family:"Nunito",sans-serif!important;font-size:inherit!important;letter-spacing:normal}
+.pdoc .d-tabla th{font-size:7.5pt!important;letter-spacing:.8px}
+.pdoc .d-ficha th{font-family:"VT323",monospace!important}
+.d-tabla tr{break-inside:avoid}
+.d-tabla thead{display:table-header-group}
+.d-tabla td.vacio{color:var(--d-suave);font-style:italic;text-align:center}
+.d-fig{margin:12px 0;break-inside:avoid}
+.d-fig img{display:block;max-width:100%;max-height:120mm;margin:0 auto;border:1px solid var(--d-linea);border-radius:4px}
+.d-topo{display:block;width:100%;height:auto;border:1px solid var(--d-linea);border-radius:6px}
+.d-topo .ip-pantalla,.d-topo [class*=pant]{opacity:.9}
+.d-nota{margin:10px 0;padding:10px 14px;border-left:2px solid var(--d-rosa);background:color-mix(in srgb,var(--p) 8%,white);font-size:10pt}
+.d-fin{margin-top:26px;text-align:center;color:var(--d-suave);font-size:9pt}
+.d-fin .d-div{margin:0 auto 6px}
+
+/* vista previa en pantalla */
+.hoja{padding:0!important;background:#fff!important}
+.hoja .pdoc{padding:16mm 16mm}
+.hoja .d-portada{min-height:200mm;border-bottom:1px dashed var(--d-linea);margin-bottom:12mm}
+.hoja .d-indice,.hoja .d-sec{border-bottom:1px dashed var(--d-linea);padding-bottom:10mm;margin-bottom:10mm}
+#impresion{display:none}
+
+/* impresión: solo el documento, en A4, con encabezado y número de página */
+@page{size:A4;margin:20mm 18mm 18mm 20mm;
+  @top-right{content:"Pink Tape · Documento técnico";font:8pt "Nunito",sans-serif;color:#9aa0ab}
+  @bottom-center{content:counter(page);font:9pt "Nunito",sans-serif;color:#9aa0ab}}
+@page :first{@top-right{content:none}@bottom-center{content:none}}
+@media print{
+  html,body{background:#fff!important}
+  body>*:not(#impresion){display:none!important}
+  #impresion{display:block!important;position:static!important}
+  #impresion,#impresion *{visibility:visible!important}
+}

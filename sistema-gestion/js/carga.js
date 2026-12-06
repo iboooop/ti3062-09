@@ -18,7 +18,8 @@ migrarNombre();
   let hayGuardado = false;
   try { hayGuardado = !!localStorage.getItem(CLAVE); } catch (e) {}
   if (hayGuardado || location.protocol === "file:") return;
-  fetch("data/proyecto-09.json", { cache: "no-cache" })
+  const pedido = fetch("data/proyecto-09.json", { cache: "no-cache" });
+  alListo(() => pedido
     .then((r) => (r.ok ? r.json() : null))
     .then((o) => {
       if (!o || !o.proyecto) return;
@@ -27,5 +28,5 @@ migrarNombre();
       migrarNombre();
       ir(actual);
     })
-    .catch(() => {});
+    .catch(() => {}));
 })();

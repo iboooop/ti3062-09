@@ -393,4 +393,6 @@ function avisosNimbi() {
 function enlazarTerminal() { const b = $("bTerm"); if (!b || b.dataset.v8) return; b.dataset.v8 = "1"; const prev = b.onclick;
   b.onclick = () => { prev && prev(); D.bitacora.forEach((x, i) => { x.id = x.id || "B-" + String(i + 1).padStart(2, "0"); if (Array.isArray(x.comandos)) { x.comando = x.comandos.join(" ; "); delete x.comandos; } x.accion = x.accion || "Configuración aplicada"; }); redibujarEditor("bit"); }; }
 HOOKS.impl.push(enlazarTerminal);
-setTimeout(() => document.querySelectorAll(".top .btn").forEach((b) => { if (/Exportar/.test(b.textContent)) b.onclick = exportar; if (/Importar/.test(b.textContent)) b.onclick = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".json"; i.onchange = () => importar(i.files[0]); i.click(); }; if (/Generar PDF/.test(b.textContent)) b.onclick = () => ir("doc"); }), 0);
+/* espera a que carguen todos los archivos del sistema */
+function alListo(f) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", f); else setTimeout(f, 0); }
+alListo(() => document.querySelectorAll(".top .btn").forEach((b) => { if (/Exportar/.test(b.textContent)) b.onclick = exportar; if (/Importar/.test(b.textContent)) b.onclick = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".json"; i.onchange = () => importar(i.files[0]); i.click(); }; if (/Generar PDF/.test(b.textContent)) b.onclick = () => ir("doc"); }));

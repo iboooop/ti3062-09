@@ -74,7 +74,7 @@ flowchart LR
 3. En **Documento y datos**:
    - **Exportar** descarga `proyecto-09.json` (respaldo del proyecto).
    - **Importar** carga un JSON exportado antes.
-   - **Generar PDF** abre la vista de impresión del documento técnico.
+   - **Descargar PDF** abre la impresión del documento técnico: en el destino elige "Guardar como PDF".
 
 ---
 
@@ -112,6 +112,7 @@ ti3062-09/
 │   │   ├── topologia.css         → temas, pie y topología editable
 │   │   ├── paletas.css           → las 5 paletas del sistema
 │   │   ├── escena.css            → fondo animado
+│   │   ├── documento.css         → diseño del documento técnico e impresión en A4
 │   │   └── inicio.css            → pantalla de inicio
 │   ├── js/
 │   │   ├── datos.js              → datos de ejemplo iniciales
@@ -122,6 +123,7 @@ ti3062-09/
 │   │   ├── secciones.js          → secciones 2–12, guardado, JSON, PDF y SHA-256
 │   │   ├── topologia.js          → topología editable con análisis en vivo
 │   │   ├── carga.js              → carga el proyecto publicado en data/
+│   │   ├── documento.js          → arma el documento técnico desde los datos y lo imprime en PDF
 │   │   ├── arranque.js           → router de secciones e inicio
 │   │   ├── inicio-tema.js        → aplica el tema guardado en la pantalla de inicio
 │   │   ├── inicio.js             → selector de paletas y paso al sistema
