@@ -1,1 +1,18 @@
-node_modules/
+# Credenciales y secretos: nunca se suben al repositorio
+config.php
+*.env
+.env*
+*.pem
+*.key
+id_ed25519*
+*.ppk
+
+# Respaldos y volcados de la base de datos
+*.sql
+*.sql.gz
+respaldos/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+desktop.ini

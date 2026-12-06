@@ -1,0 +1,38 @@
+/* escena.css · fondo animado compartido con la pantalla de inicio */
+/* ===== v10 · escena de la pantalla de carga, ahora de fondo en toda la app ===== */
+.escena{position:absolute;inset:0;--bf:drop-shadow(0 0 10px color-mix(in srgb,var(--s) 45%,transparent))}
+.escena .v-trama{position:absolute;left:0;top:0;width:40vw;height:45vh;opacity:.3;background:radial-gradient(circle,color-mix(in srgb,var(--q-4) 60%,var(--s)) 32%,transparent 36%) 0 0/14px 14px;
+  -webkit-mask:radial-gradient(ellipse at 0 0,#000,transparent 70%);mask:radial-gradient(ellipse at 0 0,#000,transparent 70%)}
+.escena .v-agua{position:absolute;left:0;right:0;bottom:0;width:100%;height:30%}
+.escena .v-agua path{animation:e-ondular 7s ease-in-out infinite}
+.escena .v-agua path:nth-child(2n){animation-delay:-3s}
+.escena .v-cintas{position:absolute;inset:0;width:100%;height:100%}
+.escena .v-cintas path{fill:none;stroke:#fff;stroke-width:3;opacity:.85;filter:drop-shadow(0 0 6px #fff);animation:e-ondular 9s ease-in-out infinite}
+.escena .v-cintas path:nth-child(2){stroke:var(--p-2);stroke-width:1.8;animation-delay:-4s}
+.escena .v-orn{position:absolute;fill:url(#vPuntos);opacity:.45}
+.escena .v-orn.rizo{left:1%;top:16%;height:58%;aspect-ratio:97/180}
+.escena .v-orn.lazo{right:22%;bottom:3%;height:34%;aspect-ratio:81/122;opacity:.35}
+.escena .v-grupo{position:absolute;filter:var(--bf)}
+.escena .v-grupo.der{right:1%;top:12%;width:300px;height:270px;scale:.7;transform-origin:top right;animation:e-flotar 7s ease-in-out infinite}
+.escena .v-grupo.izq{left:3%;top:9%;width:200px;height:160px;scale:.75;transform-origin:top left;animation:e-flotar 8s ease-in-out -2s infinite}
+.escena .v-anillo,.escena .v-burbuja,.escena .v-destello{position:absolute}
+.escena .v-anillo{animation:e-girar 16s linear infinite}
+.escena .v-loto{position:absolute;right:3%;bottom:-3%;width:230px;height:230px;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--p) 55%,transparent))}
+.escena .v-loto .flor{animation:e-flotar 6s ease-in-out infinite}
+.escena .v-ondas ellipse{fill:none;stroke:#fff;stroke-width:1.6;transform-origin:100px 102px;animation:e-onda 4.5s ease-out infinite;opacity:0}
+.escena .v-ondas ellipse:nth-child(2){animation-delay:-1.5s}
+.escena .v-ondas ellipse:nth-child(3){animation-delay:-3s}
+.escena .v-sube{position:absolute;bottom:18%;filter:var(--bf);animation:e-subir linear infinite;opacity:0}
+.escena .v-destello{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px var(--s-2));animation:e-titilar 2.8s ease-in-out infinite}
+.escena .v-diana{position:absolute;animation:e-latir 6s ease-in-out infinite}
+.escena .v-dianas-abajo{position:absolute;left:3%;bottom:6%;width:180px;height:130px;scale:.8;transform-origin:bottom left;filter:var(--bf)}
+@keyframes e-ondular{50%{translate:0 14px}}
+@keyframes e-flotar{50%{translate:0 -4px}}
+@keyframes e-girar{to{rotate:360deg}}
+@keyframes e-onda{0%{transform:scale(.4);opacity:.95}100%{transform:scale(2);opacity:0}}
+@keyframes e-subir{0%{opacity:0;translate:0 0}10%{opacity:.9}85%{opacity:.9}100%{opacity:0;translate:12px -55vh}}
+@keyframes e-titilar{0%,100%{opacity:.2;scale:.6;rotate:0deg}50%{opacity:1;scale:1;rotate:20deg}}
+@keyframes e-latir{50%{scale:1.06;translate:0 -5px}}
+body.quieto .escena *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.escena *{animation:none!important}}
+@media (max-width:760px){.escena .v-orn,.escena .v-grupo.izq,.escena .v-dianas-abajo{display:none}.escena .v-grupo.der{scale:.45}.escena .v-loto{width:150px;height:150px}}

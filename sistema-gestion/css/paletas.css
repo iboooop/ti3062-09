@@ -1,0 +1,62 @@
+/* paletas.css · las 5 paletas (aurora, nube, playa, salvia, musgo) y su aplicación */
+/* ================= v10 · delicado: las paletas del primer Nimbus y la luz de la pantalla de carga ================= */
+/* Los colores salen tal cual de las paletas originales (solo el rosa más pálido se sube un poco para que se note) */
+/* aurora = rocío de la pantalla de carga (brisa + salvia) */
+[data-tema="aurora"]{--p:#e8b6c9;--s:#a6c8e0;--t:#a3bfa8;--q:#e2dcea;--raya:#fbe8f3;--base1:#dcf0f6;--base2:#ffffff;--texto:#5b6670;--oscuro:#27313a}
+/* nube: ffffff · e8ebf0 · dde7f3 · ffe0f0 · fef1f8 · dfe0e2 · a2d0ea · e5d8ea */
+[data-tema="nube"]{--p:#f6c8de;--s:#a2d0ea;--t:#b9cfe6;--q:#e5d8ea;--raya:#fef1f8;--base1:#dde7f3;--base2:#ffffff;--texto:#60667a;--oscuro:#272b39}
+/* musgo: f6f6f6 · fbebf8 · 8c9d8d · d5dcd5 · 5a6c5e · bfd0bd · c4bdc4 · 819b7e · 4b5b50 · 828282 */
+[data-tema="musgo"]{--p:#e6c6dc;--s:#8c9d8d;--t:#bfd0bd;--q:#c4bdc4;--raya:#fbebf8;--base1:#d5dcd5;--base2:#f6f6f6;--texto:#4b5b50;--oscuro:#2a332c}
+/* salvia: FBE6F5 · 546658 · B0BEAF · D5A7B4 · E4FFFF */
+[data-tema="salvia"]{--p:#d5a7b4;--s:#b0beaf;--t:#c4e6e6;--q:#efd9e9;--raya:#fbe6f5;--base1:#e4ffff;--base2:#ffffff;--texto:#546658;--oscuro:#2a332c}
+/* playa: agua menta (b7dad4 · a7cfc7 · 8fb4de · e9d5e0) + arena y cielo (e6cdae · d2e8f6 · fbeaf2) */
+[data-tema="playa"]{--p:#ecc6d8;--s:#8fb4de;--t:#a7cfc7;--q:#e6cdae;--raya:#fbeaf2;--base1:#d2e8f6;--base2:#f5f5f7;--texto:#56617a;--oscuro:#2d2c36}
+
+/* sin colores "inyectados": el brillo sale de la misma paleta, mezclado con blanco */
+:root,[data-tema]{
+  --neon:color-mix(in srgb,var(--s) 75%,white);
+  --neon2:color-mix(in srgb,var(--p) 85%,white);
+  --brillo:color-mix(in srgb,var(--s) 32%,transparent);
+  --brillo2:color-mix(in srgb,var(--p) 32%,transparent);
+  --aqua:var(--s);
+  --aqua-o:color-mix(in srgb,var(--s) 78%,var(--oscuro));
+  --linea:color-mix(in srgb,var(--s) 30%,white);
+  --vidrio:rgba(255,255,255,.72);
+}
+
+/* fondo: la misma luz que la pantalla de carga (blanco al centro, paleta en las esquinas, horizonte de agua) */
+body{background:
+  radial-gradient(circle at 12% 22%,color-mix(in srgb,var(--p) 42%,transparent),transparent 30%),
+  radial-gradient(circle at 88% 16%,color-mix(in srgb,var(--q) 80%,transparent),transparent 32%),
+  radial-gradient(circle at 86% 84%,color-mix(in srgb,var(--t) 40%,transparent),transparent 30%),
+  radial-gradient(circle at 18% 88%,color-mix(in srgb,var(--s) 38%,transparent),transparent 30%),
+  radial-gradient(ellipse at 50% 35%,#fff 0,transparent 60%),
+  linear-gradient(180deg,var(--base1),#fff 55%,var(--t-1) 56%,var(--t-2)) fixed!important;background-attachment:fixed!important}
+.fx .halo,.fx .halo2,.fx .ciudad,.fx .piso,.fx .lineas,.fx .superficie,.fx .rayos,.fx .causticas,.fx .palabra,.fx .onda{display:none!important}
+.fx #burbujas{opacity:.55}
+
+/* barra superior y menú: vidrio casi blanco */
+.top{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.7))!important;box-shadow:0 1px 0 #fff,0 6px 18px color-mix(in srgb,var(--s) 12%,transparent)!important}
+.top::after{opacity:.45}
+.vidrio{background:rgba(255,255,255,.74)!important;box-shadow:inset 0 0 0 1px #fff,0 0 0 1px color-mix(in srgb,var(--s) 22%,white),0 10px 26px color-mix(in srgb,var(--s) 12%,transparent)!important}
+.vidrio::after{opacity:.55}
+nav.vidrio{background:rgba(255,255,255,.8)!important}
+
+/* titular: degradado suave de la paleta, como el logo de la carga */
+.metro .m1{background:linear-gradient(180deg,color-mix(in srgb,var(--s) 70%,var(--texto)),color-mix(in srgb,var(--s) 55%,var(--p)))!important;-webkit-background-clip:text!important;background-clip:text!important;filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 0 8px color-mix(in srgb,var(--s) 25%,transparent))!important}
+
+/* mosaicos: blancos con un velo de color (antes llegaban al color pleno) */
+.mosaico.s{background:linear-gradient(160deg,#fff 10%,var(--s-1) 55%,color-mix(in srgb,var(--s) 38%,white)) padding-box,linear-gradient(180deg,#fff 0%,#eef1f4 20%,#d3d9e0 48%,#c3cbd4 52%,#e6eaee 80%,#fff 100%) border-box!important}
+.mosaico.p{background:linear-gradient(160deg,#fff 10%,var(--p-1) 55%,color-mix(in srgb,var(--p) 42%,white)) padding-box,linear-gradient(180deg,#fff 0%,#eef1f4 20%,#d3d9e0 48%,#c3cbd4 52%,#e6eaee 80%,#fff 100%) border-box!important}
+.mosaico.t{background:linear-gradient(160deg,#fff 10%,var(--t-1) 55%,color-mix(in srgb,var(--t) 42%,white)) padding-box,linear-gradient(180deg,#fff 0%,#eef1f4 20%,#d3d9e0 48%,#c3cbd4 52%,#e6eaee 80%,#fff 100%) border-box!important}
+.mosaico.q{background:linear-gradient(160deg,#fff 10%,var(--q-1) 55%,color-mix(in srgb,var(--q) 50%,white)) padding-box,linear-gradient(180deg,#fff 0%,#eef1f4 20%,#d3d9e0 48%,#c3cbd4 52%,#e6eaee 80%,#fff 100%) border-box!important}
+.mosaico{box-shadow:0 8px 20px color-mix(in srgb,var(--s) 14%,transparent)!important}
+
+/* barras de títulos de tarjeta: gel más claro */
+.vidrio[data-col] > h2:first-child,.vidrio[data-col] .barra-gel{background:linear-gradient(180deg,#fff 0%,color-mix(in srgb,var(--v) 12%,white) 48%,color-mix(in srgb,var(--v) 24%,white) 52%,color-mix(in srgb,var(--v) 10%,white) 100%)!important}
+
+/* botones principales: aqua de la paleta, sin turquesa fuerte */
+.btn.pri{background:linear-gradient(180deg,#fff 0%,color-mix(in srgb,var(--s) 45%,white) 48%,color-mix(in srgb,var(--s) 80%,white) 52%,color-mix(in srgb,var(--s) 35%,white) 100%)!important;border-color:color-mix(in srgb,var(--s) 80%,var(--texto))!important;color:color-mix(in srgb,var(--s) 35%,var(--oscuro))!important;text-shadow:0 1px 0 rgba(255,255,255,.8)!important}
+
+/* cápsulas: agua más translúcida */
+.capsula .agua{opacity:.82}

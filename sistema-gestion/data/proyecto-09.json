@@ -1,0 +1,705 @@
+{
+  "proyecto": {
+    "estudiante": "Taís Cruz",
+    "lista": "09",
+    "asignatura": "TI3062",
+    "docente": "Daniel Ruz Moreno",
+    "tienda": "Pink Tape",
+    "entrega": "2026-12-17",
+    "urlSistema": "https://ti3062-09.pages.dev",
+    "urlRepo": "https://github.com/iboooop/ti3062-09",
+    "titulo": "Plataforma segura en la nube para Pink Tape",
+    "institucion": "INACAP",
+    "sede": "",
+    "carrera": "Ingeniería en Informática",
+    "urlTienda": ""
+  },
+  "hitos": [
+    {
+      "id": "H-01",
+      "nombre": "diseño y requerimientos",
+      "fecha": "2026-12-07"
+    },
+    {
+      "id": "H-02",
+      "nombre": "sistema y tienda listos",
+      "fecha": "2026-12-10"
+    },
+    {
+      "id": "H-03",
+      "nombre": "AWS validado",
+      "fecha": "2026-12-13"
+    },
+    {
+      "id": "H-04",
+      "nombre": "puesta en marcha",
+      "fecha": "2026-12-16"
+    }
+  ],
+  "tareas": [
+    {
+      "id": "T-01",
+      "nombre": "Diseño de inicio y login",
+      "hito": "H-01",
+      "rol": "desarrollo",
+      "inicio": "2026-11-24",
+      "termino": "2026-12-02",
+      "dependeDe": null,
+      "estado": "completada",
+      "responsable": "Taís Cruz"
+    },
+    {
+      "id": "T-02",
+      "nombre": "Estructura del JSON",
+      "hito": "H-01",
+      "rol": "desarrollo",
+      "inicio": "2026-12-03",
+      "termino": "2026-12-04",
+      "dependeDe": "T-01",
+      "estado": "en curso",
+      "responsable": "Taís Cruz"
+    },
+    {
+      "id": "T-03",
+      "nombre": "Problemática y requerimientos",
+      "hito": "H-01",
+      "rol": "administración",
+      "inicio": "2026-12-04",
+      "termino": "2026-12-05",
+      "dependeDe": "T-02",
+      "estado": "pendiente",
+      "responsable": "Taís Cruz"
+    },
+    {
+      "id": "T-04",
+      "nombre": "Análisis cloud y costos",
+      "hito": "H-01",
+      "rol": "administración",
+      "inicio": "2026-12-05",
+      "termino": "2026-12-06",
+      "dependeDe": "T-03",
+      "estado": "pendiente",
+      "responsable": "Taís Cruz"
+    },
+    {
+      "id": "T-05",
+      "nombre": "Controles NIST",
+      "hito": "H-01",
+      "rol": "auditoría",
+      "inicio": "2026-12-06",
+      "termino": "2026-12-07",
+      "dependeDe": "T-03",
+      "estado": "pendiente",
+      "responsable": "Taís Cruz"
+    },
+    {
+      "id": "T-06",
+      "nombre": "Tienda local PHP + MariaDB",
+      "hito": "H-02",
+      "rol": "desarrollo",
+      "inicio": "2026-12-08",
+      "termino": "2026-12-08",
+      "dependeDe": "T-02",
+      "estado": "pendiente",
+      "responsable": "Taís Cruz"
+    },
+    {
+      "id": "T-07",
+      "nombre": "Generador del PDF",
+      "hito": "H-02",
+      "rol": "desarrollo",
+      "inicio": "2026-12-09",
+      "termino": "2026-12-10",
+      "dependeDe": "T-02",
+      "estado": "pendiente",
+      "responsable": "Taís Cruz"
+    },
+    {
+      "id": "T-08",
+      "nombre": "VPC-09, subredes y SG",
+      "hito": "H-03",
+      "rol": "administración",
+      "inicio": "2026-12-11",
+      "termino": "2026-12-11",
+      "dependeDe": "T-06",
+      "estado": "pendiente",
+      "responsable": "Taís Cruz"
+    },
+    {
+      "id": "T-09",
+      "nombre": "Endurecer web-09 y bd-09",
+      "hito": "H-03",
+      "rol": "administración",
+      "inicio": "2026-12-12",
+      "termino": "2026-12-12",
+      "dependeDe": "T-08",
+      "estado": "pendiente",
+      "responsable": "Taís Cruz"
+    },
+    {
+      "id": "T-10",
+      "nombre": "Pruebas P1–P8",
+      "hito": "H-03",
+      "rol": "auditoría",
+      "inicio": "2026-12-13",
+      "termino": "2026-12-13",
+      "dependeDe": "T-09",
+      "estado": "pendiente",
+      "responsable": "Taís Cruz"
+    },
+    {
+      "id": "T-11",
+      "nombre": "Bitácora y evidencias",
+      "hito": "H-04",
+      "rol": "auditoría",
+      "inicio": "2026-12-14",
+      "termino": "2026-12-15",
+      "dependeDe": "T-10",
+      "estado": "pendiente",
+      "responsable": "Taís Cruz"
+    },
+    {
+      "id": "T-12",
+      "nombre": "Ensayo de puesta en marcha",
+      "hito": "H-04",
+      "rol": "administración",
+      "inicio": "2026-12-16",
+      "termino": "2026-12-16",
+      "dependeDe": "T-11",
+      "estado": "pendiente",
+      "responsable": "Taís Cruz"
+    }
+  ],
+  "problematica": {
+    "contexto": "Pink Tape vende vinilos, CDs y cassettes de segunda mano. Hoy registra clientes y pedidos en una planilla compartida y por mensajes, sin respaldo ni control de quién modifica qué.",
+    "actores": [
+      {
+        "id": "A-01",
+        "actor": "Cliente",
+        "rol": "Compra discos",
+        "necesidad": "Que su pedido y sus datos queden bien registrados",
+        "impacto": "Pedidos perdidos, datos personales expuestos"
+      },
+      {
+        "id": "A-02",
+        "actor": "Vendedor/a de la tienda",
+        "rol": "Registra pedidos",
+        "necesidad": "Un formulario simple y confiable",
+        "impacto": "Errores al cargar pedidos a mano"
+      },
+      {
+        "id": "A-03",
+        "actor": "Administración de sistemas",
+        "rol": "Opera web-09 y bd-09",
+        "necesidad": "Acceso restringido, auditado y con MFA",
+        "impacto": "Una cuenta comprometida expone toda la base de datos"
+      }
+    ],
+    "caracteristicas": [
+      {
+        "id": "C-01",
+        "caracteristica": "Datos personales de clientes",
+        "decision": "BD en subred privada y usuario de BD con mínimo privilegio"
+      },
+      {
+        "id": "C-02",
+        "caracteristica": "Operación pequeña con poco personal",
+        "decision": "Roles separados en 3 grupos y MFA solo donde más importa"
+      },
+      {
+        "id": "C-03",
+        "caracteristica": "La información no puede perderse",
+        "decision": "Respaldo diario cifrado con LUKS y snapshots"
+      }
+    ],
+    "dependencias": [
+      {
+        "id": "D-01",
+        "tipo": "limitación",
+        "descripcion": "La cuenta cloud no permite IAM, CloudTrail ni cifrado EBS",
+        "impacto": "Identidad, auditoría y cifrado se aplican en el sistema operativo (usuarios, auditd, LUKS)"
+      },
+      {
+        "id": "D-02",
+        "tipo": "dependencia",
+        "descripcion": "La tienda depende de una sola instancia web",
+        "impacto": "Snapshots y respaldo para recuperar rápido"
+      }
+    ],
+    "impacto": "Pedidos perdidos o duplicados, datos de clientes expuestos en una planilla abierta y ninguna forma de recuperar la información si se borra.",
+    "procesos": [
+      {
+        "id": "PR-01",
+        "proceso": "Registro de clientes",
+        "descripcion": "Alta de nombre y correo",
+        "afectacion": "Datos duplicados o expuestos"
+      },
+      {
+        "id": "PR-02",
+        "proceso": "Registro de pedidos",
+        "descripcion": "Disco, formato y fecha ligados a un cliente",
+        "afectacion": "Pedidos sin cliente o perdidos"
+      },
+      {
+        "id": "PR-03",
+        "proceso": "Respaldo de la información",
+        "descripcion": "Copia diaria de la base de datos",
+        "afectacion": "Pérdida total ante una falla"
+      }
+    ],
+    "necesidades": [
+      {
+        "id": "N-01",
+        "necesidad": "Aislar la base de datos de Internet",
+        "descripcion": "Solo web-09 puede llegar a bd-09",
+        "prioridad": "crítica"
+      },
+      {
+        "id": "N-02",
+        "necesidad": "Respaldos cifrados y probados",
+        "descripcion": "Respaldo diario y restauración verificada",
+        "prioridad": "alta"
+      }
+    ]
+  },
+  "requerimientos": [
+    {
+      "id": "RF-01",
+      "tipo": "funcional",
+      "texto": "Registrar clientes con nombre y correo",
+      "control": null
+    },
+    {
+      "id": "RF-02",
+      "tipo": "funcional",
+      "texto": "Registrar pedidos ligados a un cliente",
+      "control": null
+    },
+    {
+      "id": "RF-03",
+      "tipo": "funcional",
+      "texto": "Listar los pedidos desde la base de datos",
+      "control": null
+    },
+    {
+      "id": "RNF-01",
+      "tipo": "seguridad",
+      "texto": "La BD solo es accesible desde web-09",
+      "control": "SC-7"
+    },
+    {
+      "id": "RNF-02",
+      "tipo": "seguridad",
+      "texto": "SSH solo con llave y TOTP",
+      "control": "IA-2(1)"
+    },
+    {
+      "id": "RNF-03",
+      "tipo": "disponibilidad",
+      "texto": "Respaldo diario cifrado",
+      "control": "CP-9"
+    },
+    {
+      "id": "RNF-04",
+      "tipo": "rendimiento",
+      "texto": "La tienda responde en menos de 2 s",
+      "control": null
+    }
+  ],
+  "cloud": {
+    "proveedores": [],
+    "seleccion": "",
+    "calc": {
+      "horas": 730,
+      "disco": 16,
+      "nat": false,
+      "instancias": 2
+    },
+    "criterios": [
+      {
+        "c": "Seguridad (SG, aislamiento, MFA)",
+        "peso": 35,
+        "AWS": 5,
+        "Azure": 4,
+        "Google Cloud": 4
+      },
+      {
+        "c": "Costo mensual",
+        "peso": 25,
+        "AWS": 0,
+        "Azure": 0,
+        "Google Cloud": 0,
+        "auto": true
+      },
+      {
+        "c": "Disponibilidad y zonas",
+        "peso": 20,
+        "AWS": 4,
+        "Azure": 4,
+        "Google Cloud": 4
+      },
+      {
+        "c": "Compatible con la cuenta cloud actual",
+        "peso": 20,
+        "AWS": 5,
+        "Azure": 1,
+        "Google Cloud": 1
+      }
+    ],
+    "fuentes": [
+      {
+        "proveedor": "AWS",
+        "fecha": "",
+        "beneficios": "",
+        "limitaciones": "",
+        "riesgos": ""
+      },
+      {
+        "proveedor": "Azure",
+        "fecha": "",
+        "beneficios": "",
+        "limitaciones": "",
+        "riesgos": ""
+      },
+      {
+        "proveedor": "Google Cloud",
+        "fecha": "",
+        "beneficios": "",
+        "limitaciones": "",
+        "riesgos": ""
+      }
+    ],
+    "justificacion": ""
+  },
+  "controles": [
+    {
+      "codigo": "AC-6",
+      "capa": "identidad",
+      "estado": "pendiente",
+      "requerimiento": ""
+    },
+    {
+      "codigo": "IA-2(1)",
+      "capa": "identidad",
+      "estado": "pendiente",
+      "requerimiento": "RNF-02"
+    },
+    {
+      "codigo": "SC-7",
+      "capa": "red",
+      "estado": "pendiente",
+      "requerimiento": "RNF-01"
+    },
+    {
+      "codigo": "CP-9",
+      "capa": "proveedor",
+      "estado": "pendiente",
+      "requerimiento": "RNF-03"
+    }
+  ],
+  "bitacora": [],
+  "evidencias": [],
+  "pruebas": [
+    {
+      "id": "P1",
+      "nombre": "tienda desde Internet",
+      "resultado": "pendiente",
+      "objetivo": "Abrir la tienda desde Internet",
+      "comando": "curl -I http://<IP pública web-09>",
+      "esperado": "La tienda responde, inserta y lista",
+      "obtenido": "",
+      "control": "SC-7",
+      "evidencia": ""
+    },
+    {
+      "id": "P2",
+      "nombre": "nmap a bd-09",
+      "resultado": "pendiente",
+      "objetivo": "Escanear bd-09 desde afuera",
+      "comando": "nmap -Pn -p 22,3306 <IP>",
+      "esperado": "Sin acceso: no tiene IP pública",
+      "obtenido": "",
+      "control": "SC-7",
+      "evidencia": ""
+    },
+    {
+      "id": "P3",
+      "nombre": "web-09 → bd-09",
+      "resultado": "pendiente",
+      "objetivo": "Conectar web-09 → bd-09 con el usuario de la app",
+      "comando": "mysql -h 10.9.2.10 -u tienda09 -p ti3062_09",
+      "esperado": "Conecta solo desde web-09",
+      "obtenido": "",
+      "control": "AC-6",
+      "evidencia": ""
+    },
+    {
+      "id": "P4",
+      "nombre": "salida desde bd-09",
+      "resultado": "pendiente",
+      "objetivo": "Salir a Internet desde bd-09",
+      "comando": "curl -m 5 https://example.com",
+      "esperado": "Falla",
+      "obtenido": "",
+      "control": "SC-7",
+      "evidencia": ""
+    },
+    {
+      "id": "P5",
+      "resultado": "pendiente",
+      "objetivo": "SSH con contraseña o como root",
+      "comando": "ssh -o PubkeyAuthentication=no admin09@web-09",
+      "esperado": "Rechazado",
+      "obtenido": "",
+      "control": "AC-17",
+      "evidencia": ""
+    },
+    {
+      "id": "P6",
+      "resultado": "pendiente",
+      "objetivo": "SSH admin sin código TOTP",
+      "comando": "ssh admin09@web-09 (sin código)",
+      "esperado": "Rechazado",
+      "obtenido": "",
+      "control": "IA-2(1)",
+      "evidencia": ""
+    },
+    {
+      "id": "P7",
+      "resultado": "pendiente",
+      "objetivo": "Comando fuera de sudoers.d",
+      "comando": "sudo <comando> ; sudo ausearch -m USER_CMD",
+      "esperado": "Denegado y registrado",
+      "obtenido": "",
+      "control": "AC-6",
+      "evidencia": ""
+    },
+    {
+      "id": "P8",
+      "resultado": "pendiente",
+      "objetivo": "Leer el volumen LUKS cerrado",
+      "comando": "sudo cryptsetup close respaldos ; sudo file -s /dev/xvdf",
+      "esperado": "Datos ilegibles",
+      "obtenido": "",
+      "control": "SC-28",
+      "evidencia": ""
+    }
+  ],
+  "hallazgos": [],
+  "evaluacion": {
+    "cia": {},
+    "gobiernoTI": {
+      "identidad": "",
+      "acceso": "",
+      "monitoreo": "",
+      "continuidad": "",
+      "respaldo": ""
+    },
+    "verif": {
+      "confidencialidad": "",
+      "integridad": "",
+      "disponibilidad": ""
+    },
+    "impacto": {
+      "confidencialidad": "",
+      "integridad": "",
+      "disponibilidad": ""
+    }
+  },
+  "riesgos": [],
+  "mejoras": [],
+  "topologia": {
+    "zonas": [
+      {
+        "id": "vpc",
+        "nombre": "VPC-09",
+        "cidr": "10.9.0.0/16",
+        "x": 200,
+        "y": 40,
+        "w": 660,
+        "h": 400,
+        "tipo": "vpc"
+      },
+      {
+        "id": "pub",
+        "nombre": "Subred pública",
+        "cidr": "10.9.1.0/24",
+        "x": 230,
+        "y": 110,
+        "w": 280,
+        "h": 300,
+        "tipo": "pub"
+      },
+      {
+        "id": "priv",
+        "nombre": "Subred privada",
+        "cidr": "10.9.2.0/24",
+        "x": 550,
+        "y": 110,
+        "w": 280,
+        "h": 300,
+        "tipo": "priv"
+      }
+    ],
+    "nodos": [
+      {
+        "id": "internet",
+        "nombre": "Internet",
+        "tipo": "nube",
+        "x": 95,
+        "y": 110
+      },
+      {
+        "id": "admin",
+        "nombre": "PC admin",
+        "tipo": "pc",
+        "x": 90,
+        "y": 330,
+        "ip": "IP de casa /32"
+      },
+      {
+        "id": "igw",
+        "nombre": "IGW-09",
+        "tipo": "igw",
+        "x": 420,
+        "y": 40
+      },
+      {
+        "id": "web",
+        "nombre": "web-09",
+        "tipo": "ec2",
+        "x": 370,
+        "y": 250,
+        "ip": "10.9.1.10",
+        "sg": "sg-web-09",
+        "rol": "Tienda PHP + Apache",
+        "duro": [
+          "UFW activo",
+          "SSH sin root ni contraseña",
+          "MFA TOTP admin",
+          "auditd"
+        ]
+      },
+      {
+        "id": "bd",
+        "nombre": "bd-09",
+        "tipo": "ec2",
+        "x": 690,
+        "y": 250,
+        "ip": "10.9.2.10",
+        "sg": "sg-bd-09",
+        "rol": "MariaDB ti3062_09",
+        "duro": [
+          "UFW activo",
+          "sin IP pública",
+          "LUKS en /respaldos",
+          "cron respaldo diario"
+        ]
+      }
+    ],
+    "enlaces": [
+      {
+        "de": "internet",
+        "a": "igw",
+        "et": ""
+      },
+      {
+        "de": "igw",
+        "a": "web",
+        "et": "80/443"
+      },
+      {
+        "de": "admin",
+        "a": "web",
+        "et": "22 · llave+TOTP"
+      },
+      {
+        "de": "web",
+        "a": "bd",
+        "et": "3306 · 22"
+      }
+    ],
+    "reglas": [
+      {
+        "sg": "sg-web-09",
+        "puerto": "80",
+        "origen": "0.0.0.0/0"
+      },
+      {
+        "sg": "sg-web-09",
+        "puerto": "443",
+        "origen": "0.0.0.0/0"
+      },
+      {
+        "sg": "sg-web-09",
+        "puerto": "22",
+        "origen": "200.0.0.1/32"
+      },
+      {
+        "sg": "sg-bd-09",
+        "puerto": "3306",
+        "origen": "sg-web-09"
+      },
+      {
+        "sg": "sg-bd-09",
+        "puerto": "22",
+        "origen": "sg-web-09"
+      }
+    ],
+    "rutaTransitoria": false
+  },
+  "infra": {
+    "vpc": "VPC-09",
+    "cidr": "10.9.0.0/16",
+    "pub": "10.9.1.0/24",
+    "priv": "10.9.2.0/24",
+    "igw": "IGW-09",
+    "region": "us-east-1",
+    "web": "web-09",
+    "ipWeb": "10.9.1.10",
+    "bd": "bd-09",
+    "ipBd": "10.9.2.10",
+    "zona": "us-east-1a",
+    "motor": "MariaDB · 3306"
+  },
+  "disponibilidad": {
+    "zona": "us-east-1a",
+    "justificacion": "",
+    "respaldo": "cron diario 02:00 · mysqldump a /respaldos (LUKS)",
+    "restauracion": "",
+    "snapshots": ""
+  },
+  "verificaciones": [
+    {
+      "id": "V1",
+      "objetivo": "UFW coincide con los Security Groups",
+      "comando": "sudo ufw status numbered",
+      "esperado": "Solo los puertos permitidos",
+      "obtenido": "",
+      "resultado": "pendiente",
+      "control": "SC-7",
+      "evidencia": ""
+    },
+    {
+      "id": "V2",
+      "objetivo": "auditd registra sudo y cambios críticos",
+      "comando": "sudo auditctl -l",
+      "esperado": "Reglas cargadas",
+      "obtenido": "",
+      "resultado": "pendiente",
+      "control": "AU-2",
+      "evidencia": ""
+    },
+    {
+      "id": "V3",
+      "objetivo": "El respaldo diario existe y se restaura",
+      "comando": "ls -lh /respaldos",
+      "esperado": "Archivo del día",
+      "obtenido": "",
+      "resultado": "pendiente",
+      "control": "CP-9",
+      "evidencia": ""
+    }
+  ],
+  "historial": []
+}

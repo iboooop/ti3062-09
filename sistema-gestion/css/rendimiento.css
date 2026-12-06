@@ -1,0 +1,97 @@
+/* rendimiento.css · optimización (sin filtros pesados), matriz de decisión cloud y catálogo NIST */
+/* ================= v7 · rendimiento + NIST + matriz visual + topología con flujo + estilo de referencias ================= */
+/* ---------- RENDIMIENTO: fuera los efectos que Chrome recalcula en cada cuadro ---------- */
+.vidrio,.top,.fx .burbuja{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.vidrio{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(250,252,255,.9)) padding-box,linear-gradient(180deg,#fff,color-mix(in srgb,var(--s) 60%,white) 50%,#fff) border-box}
+.vidrio[data-col]{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(250,252,255,.9)) padding-box,linear-gradient(180deg,#fff,var(--v) 50%,#fff) border-box}
+.vidrio::before,.vidrio::after{filter:none}
+.fx{contain:strict}
+.fx .lineas{display:none}
+.fx .causticas{mix-blend-mode:normal;animation:none;opacity:.22}
+.fx .rayos{filter:none;animation:none;opacity:.4}
+.fx .piso{animation:none;transform:none;top:auto;height:34vh;bottom:0;left:0;right:0;opacity:.22}
+.fx .burbuja{will-change:transform}
+.tubo{-webkit-box-reflect:none!important}
+.tubo .bu:nth-of-type(n+3){display:none}
+body.quieto *,body.quieto *::before,body.quieto *::after{animation-play-state:paused!important}
+
+/* ---------- globo de ayuda y aviso: burbuja aqua brillante (no el azul marino genérico) ---------- */
+#tip,.toast{color:#fff;font-weight:700;text-shadow:0 1px 1px rgba(0,40,60,.45);border:2px solid #fff;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--s) 35%,#bff4ff) 0%,color-mix(in srgb,var(--s) 55%,#18b6cf) 48%,color-mix(in srgb,var(--s) 45%,#0a8aa6) 52%,color-mix(in srgb,var(--s) 40%,#5fd6e6) 100%);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--s) 50%,#0a7e98),0 8px 18px rgba(10,90,120,.3)}
+#tip{border-radius:16px;padding:8px 14px;position:fixed}
+#tip::before,.toast::before{content:"";position:absolute;left:8px;right:8px;top:2px;height:45%;border-radius:12px 12px 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0));pointer-events:none}
+#tip b{color:#fff}
+.toast{border-radius:999px}
+
+/* ---------- MATRIZ DE DECISIÓN visual ---------- */
+.prov-cartas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.prov{position:relative;padding:14px 16px;border-radius:20px;border:6px solid transparent;
+  background:linear-gradient(180deg,#fff,var(--s-1)) padding-box,linear-gradient(180deg,#fff 0%,#e9edf2 20%,#c4ccd6 48%,#a9b3bf 52%,#dbe1e8 80%,#fff 100%) border-box;box-shadow:0 0 0 1px #9aa5b2,0 8px 18px rgba(40,60,90,.15)}
+.prov.gana{background:linear-gradient(180deg,#fff,var(--t-1)) padding-box,linear-gradient(180deg,#fff 0%,var(--t-2) 30%,var(--t-4) 50%,var(--t-2) 70%,#fff 100%) border-box;box-shadow:0 0 0 1px var(--t-4),0 0 18px color-mix(in srgb,var(--t) 60%,transparent)}
+.prov .cab2{display:flex;justify-content:space-between;align-items:baseline}
+.prov .nom{font-weight:800;font-size:15px;color:var(--s-txt)}
+.prov .sello{font:400 10px var(--f-pixel);letter-spacing:1px;padding:2px 8px;border-radius:999px;color:#fff;background:linear-gradient(180deg,var(--t-2),var(--t-4))}
+.prov .pts{font:400 54px/1 var(--f-retro);color:var(--oscuro)}
+.prov .pts small{font-size:22px;color:var(--suave)}
+.pila{display:flex;height:16px;border-radius:999px;overflow:hidden;background:#eef2f6;box-shadow:inset 0 1px 2px rgba(0,0,0,.12);margin:8px 0}
+.pila i{display:block;height:100%;border-right:2px solid #fff}
+.pila i:last-child{border-right:0}
+.prov ul{list-style:none;margin:6px 0 0;padding:0;font-size:12.5px;line-height:1.5}
+.prov li b{font-weight:800}
+.prov .fuerte{color:var(--t-txt)} .prov .debil{color:var(--p-txt)}
+.criterios{display:grid;gap:8px}
+.crit{display:grid;grid-template-columns:minmax(0,1.6fr) 120px repeat(3,minmax(0,1fr));gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px var(--linea)}
+.crit.cabeza{background:none;box-shadow:none;font:400 10.5px var(--f-pixel);letter-spacing:1px;color:var(--s-txt);padding:0 10px}
+.crit .nm{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
+.crit .nm i{width:12px;height:12px;border-radius:4px;flex:none}
+.peso{display:flex;align-items:center;gap:6px}
+.peso button{width:22px;height:22px;border-radius:50%;border:1px solid var(--s-2);background:linear-gradient(180deg,#fff,var(--s-1));cursor:pointer;font-weight:800;color:var(--s-txt);line-height:1}
+.peso b{font:400 20px var(--f-retro);min-width:38px;text-align:center}
+.puntos{display:flex;gap:4px}
+.puntos button{width:18px;height:18px;border-radius:50%;border:0;padding:0;cursor:pointer;background:#e4eaf0;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
+.puntos button.on{background:radial-gradient(circle at 35% 30%,#fff 0 20%,var(--s) 55%,var(--s-4));box-shadow:0 0 5px var(--brillo)}
+.puntos.auto button{cursor:default}
+.veredicto{margin-top:14px;padding:12px 16px;border-radius:16px;font-size:14px;line-height:1.5;background:linear-gradient(180deg,#fff,var(--t-1));box-shadow:inset 0 0 0 1px var(--t-2)}
+.veredicto b{color:var(--t-txt)}
+
+/* ---------- CONTROLES NIST ---------- */
+.capas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.capa{min-height:170px;padding:10px;border-radius:18px;border:6px solid transparent;
+  background:linear-gradient(180deg,var(--cv1),#fff) padding-box,linear-gradient(180deg,#fff 0%,#e9edf2 20%,#c4ccd6 48%,#a9b3bf 52%,#dbe1e8 80%,#fff 100%) border-box;box-shadow:0 0 0 1px #9aa5b2}
+.capa h3{margin:0 0 2px;font-size:14px;font-weight:800;color:var(--cvt);display:flex;justify-content:space-between}
+.capa h3 small{font:400 18px var(--f-retro);color:var(--cvt)}
+.capa p{margin:0 0 8px;font-size:11.5px;color:var(--suave);line-height:1.35}
+.capa .ctl{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;padding:6px 9px;border-radius:12px;cursor:pointer;font-size:12.5px;font-weight:700;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.25);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--cv) 55%,white) 0%,var(--cv) 48%,color-mix(in srgb,var(--cv) 80%,var(--oscuro)) 52%,color-mix(in srgb,var(--cv) 75%,white) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.capa .ctl small{font:400 10px var(--f-pixel);opacity:.9}
+.capa .vacia{font-size:12px;color:var(--suave);padding:10px;text-align:center;border:1px dashed var(--linea);border-radius:12px}
+.capa.identidad{--cv:var(--s-4);--cv1:var(--s-1);--cvt:var(--s-txt)} .capa.red{--cv:var(--t-4);--cv1:var(--t-1);--cvt:var(--t-txt)}
+.capa.aplicacion{--cv:var(--p-4);--cv1:var(--p-1);--cvt:var(--p-txt)} .capa.proveedor{--cv:var(--q-4);--cv1:var(--q-1);--cvt:var(--q-txt)}
+.catalogo{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.carta{position:relative;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,#fff,var(--s-1));box-shadow:inset 0 0 0 1px var(--s-2);transition:box-shadow .2s}
+.carta.puesta{background:linear-gradient(180deg,#fff,var(--t-1));box-shadow:inset 0 0 0 2px var(--t-4)}
+.carta .cod{font:400 22px/1 var(--f-retro);color:var(--s-txt)}
+.carta .nm{font-weight:800;font-size:13.5px}
+.carta .cp{position:absolute;right:12px;top:12px;font:400 10px var(--f-pixel);letter-spacing:1px;padding:2px 8px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--linea);color:var(--suave)}
+.carta .rg{font-size:12.5px;color:var(--texto);line-height:1.4}
+.carta details{font-size:12.5px;line-height:1.45}
+.carta summary{cursor:pointer;font:400 11px var(--f-pixel);letter-spacing:1px;color:var(--s-txt)}
+.carta .vent{color:var(--t-txt)} .carta .adv{color:var(--p-txt)}
+.carta .pie-c{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:4px}
+.carta .pie-c small{font:400 10.5px var(--f-pixel);color:var(--suave)}
+.sugeridas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sug{display:inline-flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--t-2);font-size:12.5px}
+.sug b{font-family:var(--f-retro);font-size:17px;font-weight:400;color:var(--t-txt)}
+.filtros-cat{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.filtros-cat input{flex:1;min-width:180px;border-radius:999px}
+
+/* ---------- topología: flujo general ---------- */
+.lienzo .flujo{pointer-events:none}
+.ficha .bloqueado{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:#f1f4f8;box-shadow:inset 0 0 0 1px var(--linea);font-weight:800;font-size:14px}
+.ficha .bloqueado small{font:400 10px var(--f-pixel);color:var(--suave);letter-spacing:1px}
+.ficha .nota{font-size:11.5px;color:var(--suave);margin:4px 0 8px;line-height:1.35}
+.ficha input.mal{border-color:var(--p-4);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 30%,transparent)}
+
+@media (max-width:1100px){.prov-cartas,.capas{grid-template-columns:repeat(2,minmax(0,1fr))}.crit{grid-template-columns:minmax(0,1fr) 110px;}.crit .pp{grid-column:span 2;display:flex;justify-content:space-between}}
+@media (max-width:820px){.prov-cartas,.capas{grid-template-columns:minmax(0,1fr)}}

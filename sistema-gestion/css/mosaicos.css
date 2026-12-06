@@ -1,0 +1,88 @@
+/* mosaicos.css · mosaicos con marco cromado, barras de progreso y fondo de agua */
+/* ================= v6 · fuentes fairygore · paletas de la 1ª versión · mosaicos KIGOT · fondo acuático ================= */
+@font-face{font-family:"Doto";font-weight:400;src:url("../fonts/doto-400.woff2") format("woff2")}
+@font-face{font-family:"Doto";font-weight:700;src:url("../fonts/doto-700.woff2") format("woff2")}
+@font-face{font-family:"Doto";font-weight:900;src:url("../fonts/doto-900.woff2") format("woff2")}
+:root,[data-tema]{ --f-metro:"Doto","DotGothic16",monospace; }
+
+/* tema "playa": la paleta original de la primera versión */
+[data-tema="playa"]{--p:#ffb3d1;--s:#8cc9f5;--t:#8fe3d8;--q:#d9cdfb;--raya:#ffe1ee;--base1:#bfe5ff;--base2:#f4fbff;--texto:#4b5b7c;--oscuro:#1e2433}
+
+/* ---------- FUENTES (de la lista de fairygore) ---------- */
+.metro .m1{font-family:"Doto",monospace;font-weight:900;letter-spacing:0;font-size:clamp(44px,5.6vw,80px);line-height:1;
+  background:linear-gradient(180deg,var(--s-4),color-mix(in srgb,var(--s) 55%,var(--p-4)));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px var(--brillo))}
+.metro .m2{font-family:var(--f-pixel);font-size:15px;letter-spacing:3px;text-transform:uppercase}
+.mosaico .n{font-family:"Doto",monospace;font-weight:900;letter-spacing:0;font-size:52px}
+.mosaico .n small{font-size:24px}
+.mosaico .e{font-family:var(--f-cuerpo);font-weight:800;font-size:14px;text-transform:none}
+.cab h1{font-style:normal}
+nav a .nom{font-family:var(--f-cuerpo);font-weight:700;font-size:13px;text-transform:none}
+.capsula .lb span{font-family:var(--f-cuerpo);font-weight:700;font-size:12.5px;text-transform:none}
+.total-prov b{font-family:"Doto",monospace;font-weight:900;font-size:clamp(22px,2.3vw,32px)}
+
+/* ---------- PALETAS EQUILIBRADAS: cada tarjeta lleva un color, como las ventanas de la 1ª versión ---------- */
+.vidrio[data-col=s]{--v:var(--s);--v-1:var(--s-1);--v-2:var(--s-2);--v-4:var(--s-4);--v-txt:var(--s-txt)}
+.vidrio[data-col=p]{--v:var(--p);--v-1:var(--p-1);--v-2:var(--p-2);--v-4:var(--p-4);--v-txt:var(--p-txt)}
+.vidrio[data-col=t]{--v:var(--t);--v-1:var(--t-1);--v-2:var(--t-2);--v-4:var(--t-4);--v-txt:var(--t-txt)}
+.vidrio[data-col=q]{--v:var(--q);--v-1:var(--q-1);--v-2:var(--q-2);--v-4:var(--q-4);--v-txt:var(--q-txt)}
+.vidrio[data-col]{overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.8)) padding-box,linear-gradient(180deg,#fff,var(--v) 50%,#fff) border-box}
+.vidrio[data-col]::before{border-color:var(--v-4)} .vidrio[data-col]::after{border-color:var(--v-4)}
+/* barra de título gel (igual que las ventanas de la 1ª versión) */
+.vidrio[data-col] > h2:first-child,.vidrio[data-col].boveda > h2{margin:-16px -18px 0;padding:9px 18px 9px 30px;border-bottom:1px solid var(--v);
+  background:linear-gradient(180deg,#fff 0%,var(--v-1) 48%,var(--v-2) 52%,var(--v-1) 100%);color:var(--v-txt);text-shadow:0 1px 0 #fff}
+.vidrio[data-col] > h2:first-child::after{content:"";position:static;width:12px;height:12px;border-radius:50%;margin-left:10px;flex:none;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--v-2) 55%,var(--v-4));box-shadow:16px 0 0 -1px var(--v-2),32px 0 0 -1px var(--p-2);margin-right:30px}
+.vidrio[data-col] > h2:first-child .extra{color:var(--v-txt);opacity:.75}
+.vidrio[data-col] > h2 + .sub{margin-top:10px}
+.vidrio.boveda[data-col] > h2{margin:-18px -18px 0}
+.vidrio.boveda[data-col] > h2 span{color:var(--v-txt)!important}
+
+/* ---------- MOSAICOS CON MARCO CROMADO (estilo KIGOT) + barra de la 1ª versión ---------- */
+.mosaico{border:7px solid transparent;border-radius:26px;padding:12px 16px 14px;min-height:160px;display:flex;flex-direction:column;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),inset 0 2px 8px rgba(255,255,255,.6),0 0 0 1px #9aa5b2,0 10px 22px rgba(40,60,90,.22)}
+.mosaico.s{background:linear-gradient(160deg,var(--s-1),var(--s-2) 55%,var(--s)) padding-box,linear-gradient(180deg,#fff 0%,#e9edf2 20%,#c4ccd6 48%,#a9b3bf 52%,#dbe1e8 80%,#fff 100%) border-box}
+.mosaico.p{background:linear-gradient(160deg,var(--p-1),var(--p-2) 55%,var(--p)) padding-box,linear-gradient(180deg,#fff 0%,#e9edf2 20%,#c4ccd6 48%,#a9b3bf 52%,#dbe1e8 80%,#fff 100%) border-box}
+.mosaico.t{background:linear-gradient(160deg,var(--t-1),var(--t-2) 55%,var(--t)) padding-box,linear-gradient(180deg,#fff 0%,#e9edf2 20%,#c4ccd6 48%,#a9b3bf 52%,#dbe1e8 80%,#fff 100%) border-box}
+.mosaico.q{background:linear-gradient(160deg,var(--q-1),var(--q-2) 55%,var(--q)) padding-box,linear-gradient(180deg,#fff 0%,#e9edf2 20%,#c4ccd6 48%,#a9b3bf 52%,#dbe1e8 80%,#fff 100%) border-box}
+.mosaico::before{border-radius:18px 18px 50% 50%/18px 18px 22px 22px}
+/* tornillos cromados en las esquinas */
+.mosaico::after{content:"";position:absolute;inset:5px;pointer-events:none;border-radius:16px;background:radial-gradient(circle at 7px 7px,#fff 0 1.5px,#8e99a6 2px 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 7px) 7px,#fff 0 1.5px,#8e99a6 2px 3px,transparent 3.5px),radial-gradient(circle at 7px calc(100% - 7px),#fff 0 1.5px,#8e99a6 2px 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#fff 0 1.5px,#8e99a6 2px 3px,transparent 3.5px);background-repeat:no-repeat}
+.mosaico svg.fondo-ic{opacity:.25;right:-4px;bottom:22px;width:74px;height:74px}
+.mosaico .d{margin:2px 0 10px}
+/* barra de progreso de la 1ª versión: gel con rayas en movimiento */
+.progreso{position:relative;margin-top:auto;height:16px;border-radius:999px;border:1px solid var(--pv,var(--s));background:linear-gradient(180deg,#e8eef5,#fff);box-shadow:inset 0 1px 3px rgba(0,0,0,.12);overflow:hidden}
+.progreso > div{height:100%;border-radius:999px;transition:width .9s cubic-bezier(.2,.8,.2,1);
+  background:linear-gradient(180deg,rgba(255,255,255,.75) 0 45%,transparent 50%),repeating-linear-gradient(-45deg,var(--pv,var(--t)) 0 10px,color-mix(in srgb,var(--pv,var(--t)) 78%,var(--oscuro)) 10px 20px);
+  background-size:auto,28px 28px;animation:avanzar 1s linear infinite;box-shadow:0 0 8px var(--pv,var(--t))}
+@keyframes avanzar{to{background-position:0 0,28px 0}}
+.progreso span{position:absolute;right:8px;top:50%;translate:0 -50%;font:400 10px var(--f-pixel);letter-spacing:1px;color:var(--oscuro);opacity:.7}
+.mosaico.s .progreso{--pv:var(--s-4)} .mosaico.p .progreso{--pv:var(--p-4)} .mosaico.t .progreso{--pv:var(--t-4)} .mosaico.q .progreso{--pv:var(--q-4)}
+@media (prefers-reduced-motion:reduce){.progreso > div{animation:none}}
+
+/* ---------- FONDO ACUÁTICO: superficie, rayos de luz, cáusticas, burbujas, grilla cyber, ondas zen, palabra metro ---------- */
+body{background:linear-gradient(180deg,#ffffff 0%,color-mix(in srgb,var(--base1) 70%,white) 14%,color-mix(in srgb,var(--s) 45%,var(--base1)) 55%,color-mix(in srgb,var(--s) 65%,var(--t)) 100%) fixed}
+.fx .halo{inset:-30% auto auto 20%;width:60vw;height:50vh}
+.fx .superficie{position:absolute;left:0;right:0;top:0;height:120px;opacity:.7;
+  background:radial-gradient(60% 40px at 20% 0,rgba(255,255,255,.9),transparent),radial-gradient(50% 30px at 70% 10px,rgba(255,255,255,.8),transparent);
+  -webkit-mask:linear-gradient(180deg,#000,transparent);mask:linear-gradient(180deg,#000,transparent)}
+.fx .rayos{position:absolute;left:50%;top:-20vh;width:160vw;height:130vh;translate:-50% 0;opacity:.55;filter:blur(6px);transform-origin:50% 0;animation:rayos 14s ease-in-out infinite alternate;
+  background:repeating-conic-gradient(from 168deg at 50% 0,rgba(255,255,255,.55) 0 1.4deg,transparent 1.4deg 5deg,rgba(255,255,255,.3) 5deg 6deg,transparent 6deg 11deg);
+  -webkit-mask:radial-gradient(70% 80% at 50% 0,#000 30%,transparent 75%);mask:radial-gradient(70% 80% at 50% 0,#000 30%,transparent 75%)}
+@keyframes rayos{to{transform:rotate(4deg)}}
+.fx .causticas{position:absolute;inset:0;opacity:.35;mix-blend-mode:soft-light;animation:caust 18s linear infinite;
+  background:radial-gradient(ellipse 60px 26px at 20% 30%,#fff,transparent 70%),radial-gradient(ellipse 90px 30px at 65% 18%,#fff,transparent 70%),
+             radial-gradient(ellipse 70px 24px at 80% 60%,#fff,transparent 70%),radial-gradient(ellipse 50px 20px at 35% 72%,#fff,transparent 70%);background-size:420px 300px}
+@keyframes caust{to{background-position:420px 120px}}
+.fx .piso{opacity:.38;background:linear-gradient(90deg,color-mix(in srgb,var(--neon) 60%,white) 1px,transparent 1px) 0 0/72px 72px,linear-gradient(0deg,color-mix(in srgb,var(--neon) 60%,white) 1px,transparent 1px) 0 0/72px 72px}
+.fx .ciudad{opacity:.35}
+.fx .palabra{position:absolute;right:-2vw;bottom:6vh;font-family:"Doto",monospace;font-weight:900;font-size:22vw;line-height:.8;color:rgba(255,255,255,.18);letter-spacing:-.5vw;user-select:none}
+.fx .onda{position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);translate:-50% -50%;animation:onda 7s ease-out infinite;opacity:0}
+@keyframes onda{0%{width:10px;height:4px;opacity:.9}100%{width:520px;height:120px;opacity:0}}
+.fx .burbuja{box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),inset -3px -4px 8px color-mix(in srgb,var(--s) 35%,transparent);animation-name:sube2}
+@keyframes sube2{0%{transform:translate(0,0)}25%{transform:translate(12px,-28vh)}50%{transform:translate(-10px,-56vh)}75%{transform:translate(10px,-84vh)}100%{transform:translate(0,-112vh)}}
+@media (prefers-reduced-motion:reduce){.fx .rayos,.fx .causticas,.fx .onda{animation:none}}
+.vidrio[data-col] > h2{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:800}
+.metro .m1{font-weight:700}
+.mosaico .n{font-family:var(--f-retro);font-weight:400;font-size:62px;line-height:.85;letter-spacing:0;color:var(--oscuro);text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.mosaico .n small{font-size:30px}
+.total-prov b{font-family:var(--f-retro);font-weight:400;font-size:clamp(28px,2.8vw,40px)}
