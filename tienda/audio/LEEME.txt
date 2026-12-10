@@ -1,4 +1,16 @@
-Aquí van los clips de muestra (MP3 u OGG, máximo 20 segundos).
-El nombre del archivo se guarda en la columna discos.audio, por ejemplo:
-  UPDATE discos SET audio = 'space-cowboy.mp3' WHERE id = 3;
-Solo letras, números, guiones y la extensión .mp3 u .ogg.
+Clips de muestra del reproductor (MP3, 20 segundos como máximo).
+Deben llamarse exactamente así:
+
+  fever.mp3                Madonna · Erotica
+  get-on-the-floor.mp3     Michael Jackson · Off the Wall
+  space-cowboy.mp3         Jamiroquai · The Return of the Space Cowboy
+  music-of-the-mind.mp3    Jamiroquai · Emergency on Planet Earth
+  que-se-puede-hacer.mp3   La Máquina de Hacer Pájaros · Películas
+  on-and-on.mp3            Erykah Badu · Baduizm
+  go-with-the-flow.mp3     MF DOOM · Operation: Doomsday
+  la-di-da.mp3             The Internet · Hive Mind
+  bobby-james.mp3          N.E.R.D · In Search of...
+
+Los MP3 no se suben al repositorio (están en .gitignore): en AWS se copian
+a la carpeta tienda/audio/ de web-09. Si falta un archivo, el reproductor
+muestra "muestra no disponible para este disco" y la tienda sigue funcionando.

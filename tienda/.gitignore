@@ -4,3 +4,6 @@ includes/config.php
 *.sql.gz
 respaldo*.sql
 dump*.sql
+# Clips de muestra: tienen derechos de autor, se copian a web-09 aparte
+audio/*.mp3
+audio/*.ogg
