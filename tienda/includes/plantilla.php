@@ -59,7 +59,7 @@ function pie(): void { ?>
 <footer class="pie">
   <div class="pie-marca">pink tape · 2026</div>
   <div>La Serena, Chile · martes a sábado, de 11:00 a 19:00</div>
-  <div><a href="privacidad.php">Política de privacidad</a> · encajes: <a href="https://www.asterism-m.com/">Asterism</a></div>
+  <div><a href="privacidad.php">Política de privacidad</a> · encajes: <a href="https://www.asterism-m.com/">Asterism</a> · carátulas © sus artistas y sellos discográficos</div>
 </footer>
 </div>
 </body>

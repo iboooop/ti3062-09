@@ -99,6 +99,10 @@ h1,h2{font-weight:400;margin:0}
 .p-artista{position:absolute;left:8%;right:6%;top:8%;text-align:center;font-size:14px;letter-spacing:3px}
 .p-titulo{position:absolute;left:8%;right:7%;bottom:9%;text-align:right;font-style:italic;font-weight:300;font-size:40px;line-height:.95}
 
+.foto-portada{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
+.etiqueta-vin .foto-portada{border-radius:50%}
+.portada:has(.foto-portada)::before{display:none}
+
 /* ---------- disco destacado ---------- */
 .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr);gap:44px;align-items:start;scroll-margin-top:20px}
 .destacado{display:flex;flex-direction:column;gap:6px}

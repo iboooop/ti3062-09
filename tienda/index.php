@@ -59,13 +59,13 @@ cabecera('Tienda', 'catalogo');
       <div class="vista vista-cd" aria-hidden="true">
         <div class="cd-gira"><div class="cd"><div class="grabado"></div><div class="surcos"></div><div class="eje"></div><div class="canto"></div></div><div class="reflejo"></div></div>
         <div class="estuche">
-          <div class="caja portada"><span class="p-artista">· <?= e(mb_strtoupper($sel['artista'])) ?> ·</span><span class="p-titulo"><?= e($sel['titulo']) ?></span></div>
+          <div class="caja portada"><span class="p-artista">· <?= e(mb_strtoupper($sel['artista'])) ?> ·</span><span class="p-titulo"><?= e($sel['titulo']) ?></span><?= foto_portada($sel['portada'] ?? null) ?></div>
           <div class="plastico"></div><div class="bisagra"><i></i><i></i></div>
         </div>
       </div>
       <!-- cassette: estuche con carátula + cassette con etiqueta -->
       <div class="vista vista-cassette" aria-hidden="true">
-        <div class="estuche-cas"><div class="caratula portada"><span class="p-artista"><?= e(mb_strtoupper($sel['artista'])) ?></span><span class="p-titulo"><?= e($sel['titulo']) ?></span></div></div>
+        <div class="estuche-cas"><div class="caratula portada"><span class="p-artista"><?= e(mb_strtoupper($sel['artista'])) ?></span><span class="p-titulo"><?= e($sel['titulo']) ?></span><?= foto_portada($sel['portada'] ?? null) ?></div></div>
         <div class="casete">
           <div class="etiqueta-cas portada">
             <span class="cas-arriba">PINK TAPE · EDICIÓN CASSETTE · NO. <?= $num ?></span>
@@ -80,7 +80,7 @@ cabecera('Tienda', 'catalogo');
       <!-- vinilo: tocadiscos -->
       <div class="vista vista-vinilo" aria-hidden="true">
         <div class="tocadiscos">
-          <div class="plato"><div class="vinilo"><div class="etiqueta-vin portada"></div></div></div>
+          <div class="plato"><div class="vinilo"><div class="etiqueta-vin portada"><?= foto_portada($sel['portada'] ?? null) ?></div></div></div>
           <div class="brazo"></div><span class="rpm">33 rpm</span>
         </div>
       </div>
@@ -160,7 +160,7 @@ cabecera('Tienda', 'catalogo');
       <a class="tapa disco-<?= (int)$d['id'] ?><?= (int)$d['id'] === $elegido ? ' elegida' : '' ?>" href="index.php?disco=<?= (int)$d['id'] ?>#reserva">
         <span class="tapa-arte" aria-hidden="true">
           <span class="cd-chico"><span class="cd"><span class="grabado"></span><span class="eje"></span><span class="canto"></span></span></span>
-          <span class="estuche chico"><span class="caja portada"><span class="p-artista">· <?= e(mb_strtoupper($d['artista'])) ?> ·</span><span class="num"><?= $n ?></span><span class="p-titulo"><?= e($d['titulo']) ?></span></span><span class="plastico"></span><span class="bisagra"></span></span>
+          <span class="estuche chico"><span class="caja portada"><span class="p-artista">· <?= e(mb_strtoupper($d['artista'])) ?> ·</span><span class="num"><?= $n ?></span><span class="p-titulo"><?= e($d['titulo']) ?></span><?= foto_portada($d['portada'] ?? null) ?></span><span class="plastico"></span><span class="bisagra"></span></span>
         </span>
         <span class="tapa-datos">
           <span><b><?= e($d['titulo']) ?></b><br><?= e($d['artista']) ?></span>

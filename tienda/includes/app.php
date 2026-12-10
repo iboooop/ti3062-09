@@ -106,3 +106,10 @@ function verificar_csrf(): void {
 function aviso(): ?string { $a = $_SESSION['aviso'] ?? null; unset($_SESSION['aviso']); return $a; }
 
 const FORMATOS = ['vinilo', 'cd', 'cassette'];
+
+// Carátula real del disco si el archivo existe en img/portadas/; si no, queda la dibujada.
+function foto_portada(?string $archivo): string {
+    if (!$archivo || !preg_match('/^[\w\-]+\.(jpg|jpeg|png|webp)$/', $archivo)) { return ''; }
+    if (!is_file(__DIR__ . '/../img/portadas/' . $archivo)) { return ''; }
+    return '<img class="foto-portada" src="img/portadas/' . e($archivo) . '" alt="" loading="lazy">';
+}

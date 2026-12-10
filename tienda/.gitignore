@@ -1,9 +1,14 @@
-# Credenciales reales: 
+# Credenciales reales: nunca al repositorio
 includes/config.php
 # Respaldos o volcados de la base de datos
 *.sql.gz
 respaldo*.sql
 dump*.sql
-# Clips de muestra: 
+# Clips de muestra: tienen derechos de autor, se copian a web-09 aparte
 audio/*.mp3
 audio/*.ogg
+# Carátulas reales: tienen derechos de autor, se copian a web-09 aparte
+img/portadas/*.jpg
+img/portadas/*.jpeg
+img/portadas/*.png
+img/portadas/*.webp

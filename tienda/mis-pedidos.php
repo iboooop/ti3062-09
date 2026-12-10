@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $filtro = in_array($_GET['estado'] ?? '', ESTADOS, true) ? $_GET['estado'] : null;
-$sql = 'SELECT p.*, d.titulo, d.artista FROM pedidos p JOIN discos d ON d.id = p.disco_id WHERE p.usuario_id = ?'
+$sql = 'SELECT p.*, d.titulo, d.artista, d.portada FROM pedidos p JOIN discos d ON d.id = p.disco_id WHERE p.usuario_id = ?'
      . ($filtro ? ' AND p.estado = ?' : '') . ' ORDER BY p.creado_en DESC';
 $st = $pdo->prepare($sql);
 $st->execute($filtro ? [$u['id'], $filtro] : [$u['id']]);
@@ -46,7 +46,7 @@ $elegido = filter_input(INPUT_GET, 'pedido', FILTER_VALIDATE_INT);
 $sel = null;
 foreach ($pedidos as $p) { if ((int)$p['id'] === $elegido) { $sel = $p; } }
 if (!$sel && $elegido) {   // también se busca fuera del filtro, pero siempre entre los propios
-    $st = $pdo->prepare('SELECT p.*, d.titulo, d.artista FROM pedidos p JOIN discos d ON d.id = p.disco_id WHERE p.id = ? AND p.usuario_id = ?');
+    $st = $pdo->prepare('SELECT p.*, d.titulo, d.artista, d.portada FROM pedidos p JOIN discos d ON d.id = p.disco_id WHERE p.id = ? AND p.usuario_id = ?');
     $st->execute([$elegido, $u['id']]);
     $sel = $st->fetch() ?: null;
 }
@@ -78,7 +78,7 @@ cabecera('Mis pedidos', 'pedidos');
       <?php if (!$pedidos): ?><p class="vacio">no hay pedidos aquí ♡ <a href="index.php#catalogo">ver catálogo</a></p><?php endif; ?>
       <?php foreach ($pedidos as $p): ?>
         <a class="fila papel disco-<?= (int)$p['disco_id'] ?><?= $sel && $p['id'] === $sel['id'] ? ' elegida' : '' ?>" href="mis-pedidos.php?pedido=<?= (int)$p['id'] ?><?= $filtro ? '&amp;estado=' . urlencode($filtro) : '' ?>">
-          <span class="mini-estuche portada" aria-hidden="true"><span class="p-titulo"><?= e($p['titulo']) ?></span></span>
+          <span class="mini-estuche portada" aria-hidden="true"><span class="p-titulo"><?= e($p['titulo']) ?></span><?= foto_portada($p['portada'] ?? null) ?></span>
           <span class="fila-datos"><span class="cod"><?= e($p['codigo']) ?> · <?= e(fecha($p['creado_en'])) ?></span><b><?= e($p['titulo']) ?></b><span><?= e($p['artista']) ?> · <?= e($p['formato']) ?></span></span>
           <span class="fila-estado"><span class="estado e-<?= e(str_replace(' ', '-', $p['estado'])) ?>"><?= e($p['estado']) ?></span><span class="precio"><?= e(pesos((int)$p['precio'])) ?></span></span>
         </a>

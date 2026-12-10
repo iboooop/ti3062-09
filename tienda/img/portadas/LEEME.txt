@@ -1,0 +1,15 @@
+Carátulas reales de los discos (JPG, PNG o WEBP, cuadradas, unos 600 x 600 px).
+Deben llamarse exactamente así:
+
+  erotica.jpg              Madonna · Erotica
+  off-the-wall.jpg         Michael Jackson · Off the Wall
+  space-cowboy.jpg         Jamiroquai · The Return of the Space Cowboy
+  emergency.jpg            Jamiroquai · Emergency on Planet Earth
+  peliculas.jpg            La Máquina de Hacer Pájaros · Películas
+  baduizm.jpg              Erykah Badu · Baduizm
+  operation-doomsday.jpg   MF DOOM · Operation: Doomsday
+  hive-mind.jpg            The Internet · Hive Mind
+  in-search-of.jpg         N.E.R.D · In Search of...
+
+No se suben al repositorio (están en .gitignore): en AWS se copian a
+tienda/img/portadas/ de web-09. Si falta una, se muestra la portada dibujada.
