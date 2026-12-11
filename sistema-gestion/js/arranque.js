@@ -1,6 +1,6 @@
 /* arranque.js · arranque del sistema: router de secciones e inicio */
 let actual = "inicio";
-function ir(id) { actual = id; menu(id); if (id !== "impl") pararFlujo(); const R = Object.assign({ inicio, plan, impl, cloud, nist }, MODULOS_V8); R[id] ? R[id]() : generico(MODS.find((m) => m.id === id)); if (id === "impl") { implExtra(); implExtra2(); } (HOOKS[id] || []).forEach((f) => f()); pintarTarjetas(id); scrollTo(0, 0); }
+function ir(id) { if (typeof ajusteReal === "function") ajusteReal(); actual = id; menu(id); if (id !== "impl") pararFlujo(); const R = Object.assign({ inicio, plan, impl, cloud, nist }, MODULOS_V8); R[id] ? R[id]() : generico(MODS.find((m) => m.id === id)); if (id === "impl") { implExtra(); implExtra2(); } (HOOKS[id] || []).forEach((f) => f()); pintarTarjetas(id); scrollTo(0, 0); }
 document.querySelectorAll("[data-msg]").forEach((b) => (b.onclick = () => aviso(b.dataset.msg + " (mockup)")));
 $("pNombre").textContent = D.proyecto.tienda; $("dias").textContent = dias(HOY, D.proyecto.entrega);
 

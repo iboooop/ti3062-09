@@ -1,6 +1,6 @@
 /* ajuste-real.js · alinea los datos guardados con la implementación real en AWS
    (nombres de Security Groups, puertos abiertos, respaldo) y carga la bitácora base si está vacía. */
-(function () {
+function ajusteReal() {
   const T = D.topologia || {}, ren = (v) => (typeof v === "string" ? v.replace(/\bsg-(web|bd)-09\b/g, "SG-$1-09") : v);
   (T.reglas || []).forEach((r) => { r.sg = ren(r.sg); r.origen = ren(r.origen); if (r.origen === "200.0.0.1/32") r.origen = "Mi IP (/32)"; });
   if (T.reglas) T.reglas = T.reglas.filter((r) => !(r.puerto === "443"));
@@ -33,4 +33,5 @@
     ].map(([inst, accion, comando, control]) => ({ fecha: "", instancia: inst, accion, comando, responsable: r, control, evidencia: "" }));
     D.bitacora = [...base, ...(D.bitacora || [])].map((x, i) => Object.assign(x, { id: "B-" + String(i + 1).padStart(2, "0") }));
   }
-})();
+}
+ajusteReal();

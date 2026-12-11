@@ -925,7 +925,7 @@
         "nombre": "PC admin",
         "tipo": "pc",
         "x": 90,
-        "y": 330,
+        "y": 328,
         "ip": "IP de casa /32"
       },
       {
@@ -939,8 +939,8 @@
         "id": "web",
         "nombre": "web-09",
         "tipo": "ec2",
-        "x": 370,
-        "y": 250,
+        "x": 372,
+        "y": 253,
         "ip": "10.9.1.121",
         "sg": "SG-web-09",
         "rol": "Tienda PHP + Apache",

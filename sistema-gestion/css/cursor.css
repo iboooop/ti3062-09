@@ -15,3 +15,9 @@ input[type="text"], input[type="email"], input[type="url"], input[type="number"]
 .evs-req .sin { font-size: 11px; opacity: .65; }
 .ev-mini { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 2px; border-radius: 999px; border: 1px solid rgba(0,0,0,.08); background: rgba(255,255,255,.7); font: inherit; font-size: 11px; }
 .ev-mini img { width: 30px; height: 22px; object-fit: cover; border-radius: 999px; }
+
+/* galería de evidencias a todo el ancho, imagen completa */
+.galeria{grid-column:1/-1;grid-template-columns:repeat(auto-fill,minmax(460px,1fr))}
+.tarjeta.ev .ev-img{min-height:180px;background:#eef1ee}
+.tarjeta.ev .ev-img img{object-fit:contain}
+.tarjeta.ev{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}

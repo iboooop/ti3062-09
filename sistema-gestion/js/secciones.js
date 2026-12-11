@@ -253,7 +253,7 @@ function evid() {
   const refs = () => ["", ...D.requerimientos.map((r) => r.id), ...D.tareas.map((t) => t.id), ...D.controles.map((k) => k.codigo), ...D.pruebas.map((p) => p.id), ...D.verificaciones.map((v) => v.id)];
   $("vista").innerHTML = cab("evid", "Evidencias", "Capturas de lo implementado, cada una ligada a una tarea, control o prueba", "<b>Antes de subir:</b> la captura no debe mostrar llaves privadas, secretos MFA, códigos QR ni códigos de emergencia. Las IP públicas pueden ocultarse en parte.") + `<div class="grid">
     <div class="vidrio tarjeta"><h2>Subir captura</h2><p class="sub">Arrástrala aquí o elígela. Se reduce a 1500 px y se guarda en el navegador y en el JSON exportado</p>
-      <label class="zona-sub" id="zonaSub"><input type="file" accept="image/*" id="fEv" hidden><b>Arrastra una imagen o haz clic</b><span>PNG o JPG</span></label>
+      <label class="zona-sub" id="zonaSub"><input type="file" accept="image/*" id="fEv" multiple hidden><b>Arrastra una imagen o haz clic</b><span>PNG o JPG</span></label>
       <label class="interruptor" style="margin-top:10px"><input type="checkbox" id="chkSeg"> Revisé que no muestra llaves privadas, secretos MFA, QR ni códigos de emergencia</label></div>
     <div class="galeria" id="gal"></div>
   </div>`;
@@ -267,14 +267,18 @@ function evid() {
     $("gal").querySelectorAll("[data-ev]").forEach((el) => el.addEventListener("change", () => { pinta(); menu("evid"); }));
     $("gal").querySelectorAll("[data-qev]").forEach((b) => (b.onclick = () => { D.evidencias.splice(+b.dataset.qev, 1); pinta(); menu("evid"); }));
     pintarTarjetas("evid"); };
-  const subir = (f) => { if (!f || !f.type.startsWith("image/")) return; if (!$("chkSeg").checked) return aviso("Primero confirma que revisaste la captura");
+  const subir = (f, sigue) => { if (!f || !f.type.startsWith("image/")) return sigue && sigue(); if (!$("chkSeg").checked) return aviso("Primero confirma que revisaste la captura");
     const img = new Image(), r = new FileReader(); r.onload = () => { img.onload = () => { const k = Math.min(1, 1500 / Math.max(img.width, img.height)), c = document.createElement("canvas");
       c.width = img.width * k; c.height = img.height * k; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      D.evidencias.push({ id: "E-" + String(D.evidencias.length + 1).padStart(2, "0"), titulo: f.name.replace(/\.\w+$/, "").replace(/[-_]/g, " "), descripcion: "", ref: "", img: c.toDataURL("image/jpeg", .85), fecha: HOY });
-      $("chkSeg").checked = false; pinta(); menu("evid"); aviso("Evidencia agregada: ponle descripción y referencia"); }; img.src = r.result; }; r.readAsDataURL(f); };
-  $("fEv").onchange = (e) => subir(e.target.files[0]);
+      const nueva = { id: "E-" + String(D.evidencias.length + 1).padStart(2, "0"), titulo: f.name.replace(/\.\w+$/, "").replace(/[-_]/g, " "), descripcion: "", ref: "", img: c.toDataURL("image/jpeg", .85), fecha: HOY };
+      if (typeof autoEvidencia === "function") autoEvidencia(nueva, f.name); D.evidencias.push(nueva);
+      if (sigue) return sigue(); $("chkSeg").checked = false; pinta(); menu("evid"); guardar(); aviso("Evidencia agregada: revisa título, descripción y referencia"); }; img.src = r.result; }; r.readAsDataURL(f); };
+  const varios = (lista) => { const L = [...lista].filter((f) => f.type.startsWith("image/")).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); if (!L.length) return;
+    if (!$("chkSeg").checked) return aviso("Primero confirma que revisaste las capturas"); let i = 0;
+    const otra = () => { if (i < L.length - 1) subir(L[i++], otra); else subir(L[i++]); }; otra(); };
+  $("fEv").onchange = (e) => { varios(e.target.files); e.target.value = ""; };
   const z = $("zonaSub"); z.ondragover = (e) => { e.preventDefault(); z.classList.add("sobre"); }; z.ondragleave = () => z.classList.remove("sobre");
-  z.ondrop = (e) => { e.preventDefault(); z.classList.remove("sobre"); subir(e.dataTransfer.files[0]); };
+  z.ondrop = (e) => { e.preventDefault(); z.classList.remove("sobre"); varios(e.dataTransfer.files); };
   pinta();
 }
 
