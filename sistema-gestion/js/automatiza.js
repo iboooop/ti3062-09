@@ -155,10 +155,7 @@ function implExtra() {
   caja.className = "vidrio tarjeta aparece"; caja.id = "term";
   caja.innerHTML = `<h2>Pegar salida de terminal <span class="extra">BITÁCORA AUTOMÁTICA · DETECTOR DE SECRETOS</span></h2>
     <p class="sub">Pega lo que copiaste de la terminal: Nimbus detecta la instancia, los comandos y el control NIST, y te avisa si hay algo que la política de seguridad prohíbe publicar</p>
-    <textarea id="txTerm" spellcheck="false">admin09@web-09:~$ sudo ufw allow from 10.9.2.0/24 to any port 22
-Rule added
-admin09@web-09:~$ sudo systemctl restart sshd
-admin09@web-09:~$ sudo ufw status verbose</textarea>
+    <textarea id="txTerm" spellcheck="false" placeholder="admin09@web-09:~$ sudo ufw status verbose"></textarea>
     <div class="detect" id="detTerm"></div>
     <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn pri" id="bTerm">Agregar a la bitácora</button></div>`;
   const destino = [...$("vista").querySelectorAll(".vidrio.tarjeta h2")].find((h) => h.textContent.startsWith("Bitácora"))?.closest(".vidrio");

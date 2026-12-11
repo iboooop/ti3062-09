@@ -517,101 +517,124 @@
         "riesgos": "Rendimiento variable en horas de alta demanda"
       }
     ],
-    "justificacion": "AWS no es el proveedor más barato y tiene una curva de aprendizaje alta, pero gana en seguridad y en compatibilidad con la cuenta disponible. Permite crear una VPC propia con subred privada y Security Groups que dejan la base de datos invisible desde Internet, lo que responde directo a la necesidad crítica de proteger los datos de los clientes. Además, es la cuenta cloud con la que ya cuenta el proyecto, lo que evita costos y tiempos de configurar otra plataforma."
+    "justificacion": "AWS no es el proveedor más barato y tiene una curva de aprendizaje alta, pero gana en seguridad y en compatibilidad con la cuenta disponible. Permite crear una VPC propia con subred privada y Security Groups que dejan la base de datos invisible desde Internet, lo que responde directo a la necesidad crítica de proteger los datos de los clientes. Además, es la cuenta cloud con la que ya cuenta el proyecto, lo que evita costos y tiempos de configurar otra plataforma.",
+    "rnfDecision": [
+      "RNF-01",
+      "RNF-05",
+      "RNF-06",
+      "RNF-08"
+    ]
   },
   "controles": [
     {
       "codigo": "AC-6",
       "capa": "identidad",
-      "estado": "pendiente",
+      "estado": "implementado",
       "requerimiento": "RNF-04"
     },
     {
       "codigo": "IA-2(1)",
       "capa": "identidad",
-      "estado": "pendiente",
+      "estado": "implementado",
       "requerimiento": "RNF-02"
     },
     {
       "codigo": "SC-7",
       "capa": "red",
-      "estado": "pendiente",
+      "estado": "implementado",
       "requerimiento": "RNF-01"
     },
     {
       "codigo": "CP-9",
       "capa": "proveedor",
-      "estado": "pendiente",
+      "estado": "implementado",
       "requerimiento": "RNF-05"
     },
     {
       "codigo": "SI-10",
       "capa": "aplicacion",
-      "estado": "pendiente",
+      "estado": "implementado",
       "requerimiento": "RNF-03, RF-01, RF-02"
     },
     {
       "codigo": "CP-10",
       "capa": "proveedor",
-      "estado": "pendiente",
+      "estado": "implementado",
       "requerimiento": "RNF-06"
     },
     {
       "codigo": "AU-2",
       "capa": "aplicacion",
-      "estado": "pendiente",
+      "estado": "implementado",
       "requerimiento": "RNF-07, RF-02, RF-04"
     },
     {
       "codigo": "AC-3",
       "capa": "identidad",
-      "estado": "pendiente",
+      "estado": "implementado",
       "requerimiento": "RF-03, RF-04"
     },
     {
       "codigo": "AC-2",
       "capa": "identidad",
-      "estado": "pendiente",
+      "estado": "implementado",
       "requerimiento": "RF-05"
     },
     {
       "codigo": "SC-5",
       "capa": "red",
-      "estado": "pendiente",
+      "estado": "implementado",
       "requerimiento": "RNF-08"
     },
     {
       "codigo": "SI-4",
       "capa": "red",
-      "estado": "pendiente",
-      "requerimiento": ""
+      "estado": "implementado",
+      "requerimiento": "RNF-07"
     },
     {
       "codigo": "IA-5",
       "capa": "identidad",
-      "estado": "pendiente",
+      "estado": "implementado",
       "requerimiento": "RF-01, RF-05"
     },
     {
       "codigo": "AC-17",
       "capa": "red",
-      "estado": "pendiente",
+      "estado": "implementado",
       "requerimiento": "RNF-02"
     },
     {
       "codigo": "SC-28",
       "capa": "aplicacion",
-      "estado": "pendiente",
+      "estado": "implementado",
       "requerimiento": "RNF-05"
     },
     {
       "codigo": "CM-6",
       "capa": "aplicacion",
-      "estado": "pendiente",
+      "estado": "implementado",
       "requerimiento": "RNF-09"
     }
   ],
-  "bitacora": [],
+  "bitacora": [
+    {
+      "id": "B-01",
+      "fecha": "09/12/2026",
+      "responsable": "Taís Cruz",
+      "instancia": "AWS",
+      "accion": "Lanzamiento EC2\nweb09 y bd09",
+      "comando": "Thu Dec 10 2026 21:17:33 GMT-0300 (hora de verano de Chile) (about 2 hours)"
+    },
+    {
+      "id": "B-02",
+      "fecha": "10/12/2026",
+      "responsable": "Taís Cruz",
+      "instancia": "AWS",
+      "comando": "Thu Dec 10 2026 22:17:38 GMT-0300 (hora de verano de Chile)",
+      "accion": "Lanzamiento instantáneas web09 y bd09"
+    }
+  ],
   "evidencias": [],
   "pruebas": [
     {
@@ -773,7 +796,7 @@
       },
       {
         "id": "igw",
-        "nombre": "IGW-09",
+        "nombre": "VPC-09-igw",
         "tipo": "igw",
         "x": 420,
         "y": 40
@@ -784,7 +807,7 @@
         "tipo": "ec2",
         "x": 370,
         "y": 250,
-        "ip": "10.9.1.10",
+        "ip": "10.9.1.121",
         "sg": "sg-web-09",
         "rol": "Tienda PHP + Apache",
         "duro": [
@@ -800,7 +823,7 @@
         "tipo": "ec2",
         "x": 690,
         "y": 250,
-        "ip": "10.9.2.10",
+        "ip": "10.9.2.66",
         "sg": "sg-bd-09",
         "rol": "MariaDB ti3062_09",
         "duro": [

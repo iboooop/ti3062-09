@@ -23,7 +23,7 @@ function pie() {
 }
 
 /* ---------- topología ---------- */
-const TOPO_BASE = JSON.stringify({ zonas: D.topologia.zonas, nodos: D.topologia.nodos.filter((n) => !n.nuevo), enlaces: [{ de: "internet", a: "igw", et: "" }, { de: "igw", a: "web", et: "80/443" }, { de: "admin", a: "web", et: "22 · llave+TOTP" }, { de: "web", a: "bd", et: "3306 · 22" }] });
+const TOPO_BASE = JSON.stringify({ zonas: D.topologia.zonas, nodos: D.topologia.nodos.filter((n) => !n.nuevo), enlaces: [{ de: "internet", a: "igw", et: "" }, { de: "igw", a: "web", et: "80" }, { de: "admin", a: "web", et: "22 · llave+TOTP" }, { de: "web", a: "bd", et: "3306 · 22" }] });
 let modoEd = false, conectando = false, origenCx = null;
 const NUCLEO = ["internet", "igw", "web", "bd", "admin"];
 const existeEnl = (a, b) => D.topologia.enlaces.some((e) => (e.de === a && e.a === b) || (e.de === b && e.a === a));
@@ -32,7 +32,7 @@ function zonaDe(n) { const z = D.topologia.zonas.filter((z) => z.tipo !== "vpc")
 function _dibujarTopoV9() {
   const tp = D.topologia, svg = $("topo"); if (!svg) return;
   const c = { s: css("--s"), s4: css("--s-4"), t4: css("--t-4"), q4: css("--q-4"), p4: css("--p-4"), tx: css("--texto"), su: css("--suave"), stx: css("--s-txt"), ttx: css("--t-txt"), qtx: css("--q-txt"), neon: css("--neon") };
-  const bdOk = tp.reglas.some((r) => r.sg === "sg-bd-09" && r.puerto === "3306" && r.origen === "sg-web-09");
+  const bdOk = tp.reglas.some((r) => r.sg === "SG-bd-09" && r.puerto === "3306" && r.origen === "SG-web-09");
   const nodo = (id) => tp.nodos.find((x) => x.id === id);
   let s = `<defs><linearGradient id="gN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff"/><stop offset=".52" stop-color="${css("--s-1")}"/><stop offset="1" stop-color="${css("--s-2")}"/></linearGradient>
     <linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff"/><stop offset=".52" stop-color="${css("--t-1")}"/><stop offset="1" stop-color="${css("--t-2")}"/></linearGradient>
@@ -70,7 +70,7 @@ function analizarTopo() {
     if (bd && otro && otro.id !== "web" && zonaDe(otro) !== "priv") { enlMalos.add(i); res.push([false, otro.id === "admin" ? `${n("admin").nombre} llega directo a ${bd.nombre}: administra la BD a través de ${n("web").nombre} (bastión).` : `${otro.nombre} se conecta directo con ${bd.nombre}: la base de datos solo debe hablar con ${n("web").nombre}.`]); }
     const priv = par.find((x) => zonaDe(x) === "priv"), ext = par.find((x) => ["internet", "igw"].includes(x.id));
     if (priv && ext) { enlMalos.add(i); res.push([false, `${priv.nombre} está en la subred privada y tiene salida a Internet.`]); } });
-  if (!existeEnl("igw", "web")) res.push([false, `Falta la entrada pública: ${n("igw").nombre} → ${n("web").nombre} (80/443).`]);
+  if (!existeEnl("igw", "web")) res.push([false, `Falta la entrada pública: ${n("igw").nombre} → ${n("web").nombre} (80).`]);
   if (!existeEnl("web", "bd")) res.push([false, `Falta el enlace tienda → base de datos (3306) entre ${n("web").nombre} y ${n("bd").nombre}.`]);
   if (tp.rutaTransitoria) res.push([false, "La ruta transitoria de la subred privada sigue activa."]);
   lintReglas().filter((l) => !l.ok).forEach((l) => res.push([false, l.msg]));
@@ -144,11 +144,11 @@ function implExtra4() {
   tarjeta.insertAdjacentHTML("afterend", `<div class="vidrio tarjeta" id="recomFlujo"><h2>Recomendaciones de flujo <span class="extra">POR QUÉ ESTA ARQUITECTURA</span></h2>
     <p class="sub">Cómo debe moverse el tráfico de la tienda y qué alternativas evitamos</p>
     <div class="recom"><div><div class="etq" style="margin-bottom:6px">EL FLUJO RECOMENDADO</div>
-      <div class="paso"><span class="num">1</span><span><b>Una sola puerta de entrada</b>Los clientes llegan por Internet → IGW-09 → web-09, solo por 80/443. Menos puertas, menos superficie de ataque.</span></div>
+      <div class="paso"><span class="num">1</span><span><b>Una sola puerta de entrada</b>Los clientes llegan por Internet → IGW-09 → web-09, solo por el puerto 80. Menos puertas, menos superficie de ataque.</span></div>
       <div class="paso"><span class="num">2</span><span><b>La base de datos no se ve desde afuera</b>bd-09 vive en la subred privada, sin IP pública ni ruta a Internet. Solo acepta 3306 desde el Security Group de web-09.</span></div>
-      <div class="paso"><span class="num">3</span><span><b>Reglas por referencia, no por rango</b>sg-bd-09 confía en “sg-web-09”, no en una red. Si cambia la IP de web-09, la regla sigue funcionando.</span></div>
+      <div class="paso"><span class="num">3</span><span><b>Reglas por referencia, no por rango</b>SG-bd-09 confía en “SG-web-09”, no en una red. Si cambia la IP de web-09, la regla sigue funcionando.</span></div>
       <div class="paso"><span class="num">4</span><span><b>Administración por bastión</b>El equipo de administración entra a web-09 con llave + TOTP desde una IP /32, y desde ahí a bd-09. Nunca directo.</span></div>
-      <div class="paso"><span class="num">5</span><span><b>Salida temporal y controlada</b>La ruta transitoria se agrega solo para instalar paquetes y se elimina. Evita pagar un NAT Gateway encendido todo el mes.</span></div></div>
+      <div class="paso"><span class="num">5</span><span><b>Salida temporal y controlada</b>El NAT Gateway se creó solo para instalar paquetes en bd-09 y se eliminó. La subred privada quedó solo con la ruta local.</span></div></div>
     <div class="no-rec"><div class="etq" style="margin-bottom:6px">FLUJOS QUE NO RECOMENDAMOS</div>
       <div class="paso"><span class="num">✕</span><span><b>BD en la subred pública</b>Basta un error en un Security Group para exponer los datos de clientes.</span></div>
       <div class="paso"><span class="num">✕</span><span><b>SSH abierto a 0.0.0.0/0</b>Recibe intentos de acceso automáticos de todo Internet desde el primer minuto.</span></div>

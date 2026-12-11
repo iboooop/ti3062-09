@@ -12,19 +12,19 @@ D.topologia = {
     { id: "internet", nombre: "Internet", tipo: "nube", x: 95, y: 110 },
     { id: "admin", nombre: "PC admin", tipo: "pc", x: 90, y: 330, ip: "IP de casa /32" },
     { id: "igw", nombre: "IGW-09", tipo: "igw", x: 420, y: 40 },
-    { id: "web", nombre: "web-09", tipo: "ec2", x: 370, y: 250, ip: "10.9.1.10", sg: "sg-web-09", rol: "Tienda PHP + Apache",
+    { id: "web", nombre: "web-09", tipo: "ec2", x: 370, y: 250, ip: "10.9.1.10", sg: "SG-web-09", rol: "Tienda PHP + Apache",
       duro: ["UFW activo", "SSH sin root ni contraseña", "MFA TOTP admin", "auditd"] },
-    { id: "bd", nombre: "bd-09", tipo: "ec2", x: 690, y: 250, ip: "10.9.2.10", sg: "sg-bd-09", rol: "MariaDB ti3062_09",
+    { id: "bd", nombre: "bd-09", tipo: "ec2", x: 690, y: 250, ip: "10.9.2.10", sg: "SG-bd-09", rol: "MariaDB ti3062_09",
       duro: ["UFW activo", "sin IP pública", "LUKS en /respaldos", "cron respaldo diario"] }
   ],
   enlaces: [
-    { de: "internet", a: "igw", et: "" }, { de: "igw", a: "web", et: "80/443" },
+    { de: "internet", a: "igw", et: "" }, { de: "igw", a: "web", et: "80" },
     { de: "admin", a: "web", et: "22 · llave+TOTP" }, { de: "web", a: "bd", et: "3306 · 22" }
   ],
   reglas: [
-    { sg: "sg-web-09", puerto: "80", origen: "0.0.0.0/0" }, { sg: "sg-web-09", puerto: "443", origen: "0.0.0.0/0" },
-    { sg: "sg-web-09", puerto: "22", origen: "200.0.0.1/32" },
-    { sg: "sg-bd-09", puerto: "3306", origen: "sg-web-09" }, { sg: "sg-bd-09", puerto: "22", origen: "sg-web-09" }
+    { sg: "SG-web-09", puerto: "80", origen: "0.0.0.0/0" },
+    { sg: "SG-web-09", puerto: "22", origen: "Mi IP (/32)" },
+    { sg: "SG-bd-09", puerto: "3306", origen: "SG-web-09" }, { sg: "SG-bd-09", puerto: "22", origen: "SG-web-09" }
   ],
   rutaTransitoria: false
 };
@@ -83,7 +83,7 @@ function lintReglas() {
   return D.topologia.reglas.map((r) => {
     const abierto = r.origen.trim() === "0.0.0.0/0";
     if (abierto && (r.puerto === "22" || r.puerto === "3306")) return { r, ok: false, msg: `Puerto ${r.puerto} abierto a todo Internet: incumple la política de red.` };
-    if (r.sg === "sg-bd-09" && r.puerto === "3306" && r.origen !== "sg-web-09") return { r, ok: false, msg: "El 3306 debe aceptar solo desde sg-web-09." };
+    if (r.sg === "SG-bd-09" && r.puerto === "3306" && r.origen !== "SG-web-09") return { r, ok: false, msg: "El 3306 debe aceptar solo desde SG-web-09." };
     return { r, ok: true, msg: `${r.sg} · ${r.puerto} desde ${r.origen}` };
   });
 }
@@ -255,7 +255,7 @@ function impl() {
   const tp = D.topologia, L = lintReglas(), malas = L.filter((l) => !l.ok).length;
   $("vista").innerHTML = `
   <div class="cab"><div><div class="ruta">DOCUMENTO TÉCNICO // SECCIÓN 5</div><h1>${ico("i-red")}Implementación</h1><p>Topología, Security Groups, endurecimiento y bitácora</p></div>
-    <div class="pauta"><b>Política de red:</b> VPC propia, subred privada sin salida a Internet, 3306 solo desde sg-web-09, SSH nunca abierto a 0.0.0.0/0 y firewall en ambas instancias.</div></div>
+    <div class="pauta"><b>Política de red:</b> VPC propia, subred privada sin salida a Internet, 3306 solo desde SG-web-09, SSH nunca abierto a 0.0.0.0/0 y firewall en ambas instancias.</div></div>
   <div class="grid">
     <div class="vidrio tarjeta aparece"><h2>Topología de VPC-09 <span class="extra">ARRASTRA · CLIC PARA INSPECCIONAR</span></h2>
       <p class="sub">Se guarda en el JSON y se exporta al PDF. Prueba los botones para simular las pruebas P1–P4</p>
@@ -287,7 +287,7 @@ const TOPO_C = () => ({ neon: css("--neon"), mal: "#ff8fb1", tmp: "#ffd36a", txt
 function centro(id) { const n = D.topologia.nodos.find((x) => x.id === id); return [n.x, n.y]; }
 function _dibujarTopoBase(animar) {
   const tp = D.topologia, C = TOPO_C(), svg = $("topo");
-  const bloqueadoBD = !tp.reglas.some((r) => r.sg === "sg-bd-09" && r.puerto === "3306" && r.origen === "sg-web-09");
+  const bloqueadoBD = !tp.reglas.some((r) => r.sg === "SG-bd-09" && r.puerto === "3306" && r.origen === "SG-web-09");
   let s = `<defs><filter id="gw"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
   tp.zonas.forEach((z) => { const col = z.tipo === "vpc" ? C.neon : z.tipo === "pub" ? "#8fe3ff" : "#c9b5ff";
     s += `<g class="zona" data-z="${z.id}"><rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="16" fill="${col}" fill-opacity="${z.tipo === "vpc" ? .04 : .08}" stroke="${col}" stroke-opacity=".7" stroke-dasharray="${z.tipo === "vpc" ? "0" : "6 5"}"/>
@@ -342,7 +342,7 @@ function ficha() {
 function simular(p) {
   const tp = D.topologia, C = TOPO_C(), res = $("res"), sgOk = !lintReglas().some((l) => !l.ok);
   const rutas = { P1: ["internet", "igw", "web"], P2: ["internet", "igw", "bd"], P3: ["web", "bd"], P4: ["bd", "igw", "internet"] };
-  const bdOk = tp.reglas.some((r) => r.sg === "sg-bd-09" && r.puerto === "3306" && r.origen === "sg-web-09");
+  const bdOk = tp.reglas.some((r) => r.sg === "SG-bd-09" && r.puerto === "3306" && r.origen === "SG-web-09");
   const pasa = { P1: true, P2: false, P3: bdOk, P4: tp.rutaTransitoria }[p];
   const esperado = { P1: true, P2: false, P3: true, P4: false }[p];
   const camino = rutas[p].map(centro), dot = $("paquete");
@@ -357,7 +357,7 @@ function simular(p) {
     if (!pasa) { dot.setAttribute("r", 14); setTimeout(() => dot.setAttribute("r", 8), 250); }
     setTimeout(() => dot.setAttribute("opacity", 0), 1600);
     const bien = pasa === esperado;
-    const txt = { P1: "La tienda responde desde Internet por 80/443.", P2: "bd-09 no tiene IP pública ni ruta: el tráfico no llega.", P3: bdOk ? "web-09 llega a bd-09 por 3306 (regla sg-web-09)." : "sg-bd-09 no acepta 3306 desde sg-web-09.", P4: tp.rutaTransitoria ? "bd-09 SALE a Internet: la ruta transitoria sigue activa." : "bd-09 no puede salir a Internet: está aislada." }[p];
+    const txt = { P1: "La tienda responde desde Internet por el puerto 80.", P2: "bd-09 no tiene IP pública ni ruta: el tráfico no llega.", P3: bdOk ? "web-09 llega a bd-09 por 3306 (regla SG-web-09)." : "SG-bd-09 no acepta 3306 desde SG-web-09.", P4: tp.rutaTransitoria ? "bd-09 SALE a Internet: la ruta transitoria sigue activa." : "bd-09 no puede salir a Internet: está aislada." }[p];
     res.className = "resultado " + (bien ? "ok" : "mal");
     res.innerHTML = `<b>${p} · ${pasa ? "pasa" : "bloqueado"}</b> — ${txt}<br>${bien ? "Resultado esperado." : "No es el resultado esperado: revisa la configuración."}`;
   };

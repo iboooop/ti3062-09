@@ -31,7 +31,7 @@
     { id: "RF-03", tipo: "funcional", texto: "Listar los pedidos desde la base de datos", control: null });
   D.cloud.fuentes = D.cloud.fuentes || Object.keys(PRECIOS).map((p) => ({ proveedor: p, fecha: "", beneficios: "", limitaciones: "", riesgos: "" }));
   D.cloud.justificacion = D.cloud.justificacion || "";
-  D.disponibilidad = D.disponibilidad || { zona: "us-east-1a", justificacion: "", respaldo: "cron diario 02:00 · mysqldump a /respaldos (LUKS)", restauracion: "", snapshots: "" };
+  D.disponibilidad = D.disponibilidad || { zona: "us-east-1a", justificacion: "", respaldo: "Cron diario 03:30 · mariadb-dump a /respaldos (LUKS)", restauracion: "", snapshots: "" };
   D.verificaciones = D.verificaciones || [
     { id: "V1", objetivo: "UFW coincide con los Security Groups", comando: "sudo ufw status numbered", esperado: "Solo los puertos permitidos", obtenido: "", resultado: "pendiente", control: "SC-7", evidencia: "" },
     { id: "V2", objetivo: "auditd registra sudo y cambios críticos", comando: "sudo auditctl -l", esperado: "Reglas cargadas", obtenido: "", resultado: "pendiente", control: "AU-2", evidencia: "" },
