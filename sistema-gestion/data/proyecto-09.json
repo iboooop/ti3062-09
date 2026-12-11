@@ -808,7 +808,7 @@
         "x": 370,
         "y": 250,
         "ip": "10.9.1.121",
-        "sg": "sg-web-09",
+        "sg": "SG-web-09",
         "rol": "Tienda PHP + Apache",
         "duro": [
           "UFW activo",
@@ -824,7 +824,7 @@
         "x": 690,
         "y": 250,
         "ip": "10.9.2.66",
-        "sg": "sg-bd-09",
+        "sg": "SG-bd-09",
         "rol": "MariaDB ti3062_09",
         "duro": [
           "UFW activo",
@@ -843,7 +843,7 @@
       {
         "de": "igw",
         "a": "web",
-        "et": "80/443"
+        "et": "80"
       },
       {
         "de": "admin",
@@ -858,29 +858,24 @@
     ],
     "reglas": [
       {
-        "sg": "sg-web-09",
+        "sg": "SG-web-09",
         "puerto": "80",
         "origen": "0.0.0.0/0"
       },
       {
-        "sg": "sg-web-09",
-        "puerto": "443",
-        "origen": "0.0.0.0/0"
-      },
-      {
-        "sg": "sg-web-09",
+        "sg": "SG-web-09",
         "puerto": "22",
-        "origen": "200.0.0.1/32"
+        "origen": "Mi IP (/32)"
       },
       {
-        "sg": "sg-bd-09",
+        "sg": "SG-bd-09",
         "puerto": "3306",
-        "origen": "sg-web-09"
+        "origen": "SG-web-09"
       },
       {
-        "sg": "sg-bd-09",
+        "sg": "SG-bd-09",
         "puerto": "22",
-        "origen": "sg-web-09"
+        "origen": "SG-web-09"
       }
     ],
     "rutaTransitoria": false
@@ -901,10 +896,10 @@
   },
   "disponibilidad": {
     "zona": "us-east-1a",
-    "justificacion": "",
-    "respaldo": "cron diario 02:00 · mysqldump a /respaldos (LUKS)",
-    "restauracion": "",
-    "snapshots": ""
+    "justificacion": "Ambas instancias en us-east-1a: la base de datos queda a un salto de red de la tienda y no hay costo de tráfico entre zonas. La pérdida de la zona se cubre con respaldo diario cifrado y snapshots EBS, que permiten reconstruir en otra zona.",
+    "respaldo": "Cron diario a las 03:30 (/etc/cron.d/respaldo-bd) ejecuta /usr/local/bin/respaldo-bd.sh: mariadb-dump comprimido con gzip en /respaldos/bd, volumen LUKS2 de bd-09. Conserva 7 días y registra en /var/log/respaldo-bd.log.",
+    "restauracion": "Se restauró el último respaldo de /respaldos/bd en una base de prueba en bd-09 y se comprobó que las tablas y registros coinciden con la base en uso.",
+    "snapshots": "Snapshots EBS manuales de los volúmenes de web-09 y bd-09 (raíz y respaldos), todos en estado Completado; permiten recrear las instancias en minutos."
   },
   "verificaciones": [
     {

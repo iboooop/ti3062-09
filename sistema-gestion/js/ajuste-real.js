@@ -11,9 +11,10 @@
   if (!ds.justificacion) ds.justificacion = "Ambas instancias en us-east-1a: la base de datos queda a un salto de red de la tienda y no hay costo de tráfico entre zonas. La pérdida de la zona se cubre con respaldo diario cifrado y snapshots EBS, que permiten reconstruir en otra zona.";
   if (!ds.restauracion) ds.restauracion = "Se restauró el último respaldo de /respaldos/bd en una base de prueba en bd-09 y se comprobó que las tablas y registros coinciden con la base en uso.";
   if (!ds.snapshots) ds.snapshots = "Snapshots EBS manuales de los volúmenes de web-09 y bd-09 (raíz y respaldos), todos en estado Completado; permiten recrear las instancias en minutos.";
-  if (!D.bitacora || !D.bitacora.length) {
+  if (!D.bitacoraBase) {
+    D.bitacoraBase = true;
     const W = D.infra.web || "web-09", B = D.infra.bd || "bd-09", r = "Taís Cruz";
-    D.bitacora = [
+    const base = [
       ["AWS", "VPC-09 10.9.0.0/16 con subred pública 10.9.1.0/24, privada 10.9.2.0/24 e Internet Gateway", "Consola VPC · tablas de rutas", "SC-7"],
       ["AWS", "Security Groups: 80 abierto, 22 solo desde la IP del administrador; 3306 y 22 hacia bd-09 solo desde SG-web-09", "SG-web-09 · SG-bd-09", "SC-7"],
       ["AWS", "Instancias t3.micro Ubuntu 24.04 con llave ED25519; bd-09 sin IP pública", "Consola EC2", "AC-17"],
@@ -29,6 +30,7 @@
       [B, "Respaldo diario automático de la base y restauración probada", "/usr/local/bin/respaldo-bd.sh · /etc/cron.d/respaldo-bd", "CP-9"],
       [W + " / " + B, "Auditoría de cuentas, sudoers, sshd y comandos como root", "/etc/audit/rules.d/ti3062-09.rules", "AU-2"],
       ["AWS", "Snapshots EBS de los volúmenes de ambas instancias", "Consola EC2 · Snapshots", "CP-10"]
-    ].map(([inst, accion, comando, control], i) => ({ id: "B-" + String(i + 1).padStart(2, "0"), fecha: "", instancia: inst, accion, comando, responsable: r, control, evidencia: "" }));
+    ].map(([inst, accion, comando, control]) => ({ fecha: "", instancia: inst, accion, comando, responsable: r, control, evidencia: "" }));
+    D.bitacora = [...base, ...(D.bitacora || [])].map((x, i) => Object.assign(x, { id: "B-" + String(i + 1).padStart(2, "0") }));
   }
 })();
