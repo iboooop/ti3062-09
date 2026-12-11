@@ -459,7 +459,7 @@
     "seleccion": "AWS",
     "calc": {
       "horas": 730,
-      "disco": 16,
+      "disco": 8,
       "nat": false,
       "instancias": 2
     },
@@ -497,21 +497,21 @@
     "fuentes": [
       {
         "proveedor": "AWS",
-        "fecha": "",
-        "beneficios": "VPC y Security Groups con control fino; es la cuenta que ya tienes",
-        "limitaciones": "Cobra la IP pública aparte",
+        "fecha": "10/12/2026",
+        "beneficios": "VPC y Security Groups con control fino; la empresa ya cuenta con una cuenta AWS activa",
+        "limitaciones": "Cobra la IP pública aparte; el volumen cifrado de respaldos (2 GiB) se cobra aparte",
         "riesgos": "Un error en un SG puede exponer la base de datos"
       },
       {
         "proveedor": "Azure",
-        "fecha": "",
-        "beneficios": "Precio igual a AWS; buena integración con Microsoft",
+        "fecha": "10/12/2026",
+        "beneficios": "Un poco más barato que AWS; buena integración con herramientas Microsoft",
         "limitaciones": "Sin cuenta disponible para el proyecto",
         "riesgos": "Habría que crear y configurar una cuenta desde cero"
       },
       {
         "proveedor": "Google Cloud",
-        "fecha": "",
+        "fecha": "10/12/2026",
         "beneficios": "El más barato en cómputo",
         "limitaciones": "Sin cuenta disponible; máquina con vCPU compartida",
         "riesgos": "Rendimiento variable en horas de alta demanda"

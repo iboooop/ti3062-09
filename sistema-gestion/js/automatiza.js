@@ -208,7 +208,7 @@ function cloud() {
         <div class="deslizador"><span>Disco por instancia</span><input type="range" id="cD" min="8" max="64" step="4" value="${c.disco}"><output>${c.disco} GB</output></div>
         <div class="deslizador"><span>Instancias</span><input type="range" id="cI" min="1" max="4" value="${c.instancias}"><output>${c.instancias}</output></div>
         <label class="interruptor"><input type="checkbox" id="cN" ${c.nat ? "checked" : ""}> Usar NAT Gateway en vez de ruta transitoria</label>
-        <div class="ayuda">${c.nat ? "El NAT cobra por cada hora encendido: por eso la ruta transitoria cuida tus créditos." : "La ruta transitoria no cobra: solo se agrega para instalar paquetes y se elimina."}</div>
+        <div class="ayuda">${c.nat ? "Si el NAT Gateway quedara encendido todo el mes, cobraría por cada hora más el tráfico: por eso se eliminó al terminar." : "La salida a Internet de bd-09 fue temporal: el NAT Gateway se creó solo para instalar paquetes y se eliminó, así que no suma costo mensual."}</div>
         <div class="total-prov">${provs.map((p) => `<div class="${p === barato ? "gana" : ""}"><span>${p.toUpperCase()}</span><b>$${tot[p].toFixed(2)}</b><span>USD / MES${p === barato ? " · MÁS BARATO" : ""}</span></div>`).join("")}</div></div>
       <div class="vidrio tarjeta aparece"><h2>¿En qué se va la plata? <span class="extra">USD / MES POR COMPONENTE</span></h2><p class="sub">Barras apiladas: cada color es un componente</p><div class="grafico" id="grafCostos"></div>
         <div class="fuente">Precios de referencia on-demand (EE.UU.). Confírmalos en la calculadora oficial de cada proveedor: ${provs.map((p) => `<a href="${PRECIOS[p].fuente}" target="_blank">${p}</a>`).join(" · ")}.</div></div>

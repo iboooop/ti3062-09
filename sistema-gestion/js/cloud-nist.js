@@ -54,7 +54,7 @@ function actualizarCloud(primera) {
   const puntaje = Object.fromEntries(provs.map((p) => [p, K.reduce((a, k) => a + aporte(p, k), 0)]));
   const gana = provs.reduce((a, b) => (puntaje[a] >= puntaje[b] ? a : b));
   $("oH").textContent = c.horas + " h"; $("oD").textContent = c.disco + " GB"; $("oI").textContent = c.instancias;
-  $("aNat").textContent = c.nat ? "El NAT Gateway cobra por cada hora encendido; por eso la ruta transitoria cuida el presupuesto." : "La ruta transitoria no cobra: se agrega para instalar paquetes y se elimina.";
+  $("aNat").textContent = c.nat ? "Si el NAT Gateway quedara encendido todo el mes, cobraría por cada hora más el tráfico: por eso se eliminó al terminar." : "La salida a Internet de bd-09 fue temporal: el NAT Gateway se creó solo para instalar paquetes y se eliminó, así que no suma costo mensual.";
   $("totales").innerHTML = provs.map((p) => `<div class="${p === barato ? "gana" : ""}"><span>${p.toUpperCase()}</span><b>$${tot[p].toFixed(2)}</b><span>USD / MES${p === barato ? " · MÁS BARATO" : ""}</span></div>`).join("");
   provs.forEach((p) => ($("cm-" + p.replace(" ", "")).innerHTML = `<b>$${tot[p].toFixed(2)}</b>`));
   graficoCostos(provs);

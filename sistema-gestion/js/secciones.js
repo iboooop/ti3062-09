@@ -209,13 +209,17 @@ function req() {
 }
 
 /* ---------- 6 · ANÁLISIS CLOUD: se mantiene lo nuestro y se agrega fuente, fecha y justificación ---------- */
+function chipsRnfDecision() { const L = D.cloud.rnfDecision || [];
+  return D.requerimientos.filter((r) => r.id.startsWith("RNF")).map((r) => `<button type="button" class="estado ${L.includes(r.id) ? "ok" : ""}" data-rnfdec="${r.id}" title="${(r.texto || "").replace(/"/g, "&quot;")}" style="cursor:inherit;${L.includes(r.id) ? "" : "opacity:.45"}">${r.id}</button>`).join(" "); }
 function cloudExtra() {
   const g = $("vista").querySelector(".grid");
   g.insertAdjacentHTML("beforeend", editor({ id: "fuentes", titulo: "Fuente, beneficios, limitaciones y riesgos por proveedor", sub: "Anota la fecha en que consultaste la calculadora oficial", nombre: "proveedor", prefijo: "P-", lista: () => D.cloud.fuentes,
     campos: [{ k: "proveedor", n: "Proveedor" }, { k: "fecha", n: "Fecha de consulta", ph: "05/12/2026" }, { k: "beneficios", n: "Beneficios", tipo: "a", ancho: 170 }, { k: "limitaciones", n: "Limitaciones", tipo: "a", ancho: 170 }, { k: "riesgos", n: "Riesgos", tipo: "a", ancho: 170 }] }) +
     ficha2("Selección y justificación", "Explica por qué el proveedor elegido cumple los requerimientos y el Gobierno TI", "cloud", [["justificacion", "Justificación", "a", "Se selecciona AWS porque…"]],
-      `<div class="sub" style="margin-top:8px">RNF que respalda la decisión: ${D.requerimientos.filter((r) => r.id.startsWith("RNF")).map((r) => `<span class="estado ok">${r.id}</span>`).join(" ")}</div>`));
+      `<div class="sub" style="margin-top:8px">RNF que respaldan la decisión (toca para marcar o desmarcar): <span id="rnfDec">${chipsRnfDecision()}</span></div>`));
   enlazarFichas(); enlazarEditores(); pintarTarjetas("cloud");
+  $("rnfDec").onclick = (ev) => { const b = ev.target.closest("[data-rnfdec]"); if (!b) return; const L = (D.cloud.rnfDecision = D.cloud.rnfDecision || []), i = L.indexOf(b.dataset.rnfdec);
+    i >= 0 ? L.splice(i, 1) : L.push(b.dataset.rnfdec); L.sort(); guardar(); $("rnfDec").innerHTML = chipsRnfDecision(); };
 }
 
 /* ---------- 8 · IMPLEMENTACIÓN: se agrega disponibilidad y la bitácora queda como tabla ---------- */

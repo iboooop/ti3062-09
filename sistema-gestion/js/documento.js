@@ -97,7 +97,7 @@ async function armarDocumento() {
 
   <section class="d-sec">${cabSec(3)}
     ${tabla("Comparación de proveedores (costo mensual de referencia en USD)", ["Proveedor", "Servicio", "Costo / mes", "Consulta", "Beneficios", "Limitaciones", "Riesgos"], D.cloud.fuentes.map((f) => [f.proveedor, PRECIOS[f.proveedor]?.maquina, totalCosto(f.proveedor), f.fecha, f.beneficios, f.limitaciones, f.riesgos]), "chica")}
-    <div class="d-nota"><b>Proveedor seleccionado: ${escDoc(D.cloud.seleccion)}</b><br>${escDoc(D.cloud.justificacion)}</div>
+    <div class="d-nota"><b>Proveedor seleccionado: ${escDoc(D.cloud.seleccion)}</b><br>${escDoc(D.cloud.justificacion)}${(D.cloud.rnfDecision || []).length ? `<br><b>RNF que respaldan la decisión:</b> ${escDoc(D.cloud.rnfDecision.join(", "))}` : ""}</div>
   </section>
 
   <section class="d-sec">${cabSec(4)}
