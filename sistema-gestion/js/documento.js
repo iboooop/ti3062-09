@@ -42,7 +42,7 @@ async function armarDocumento() {
   asegurarTextos();
   const T = D.documento;
   const p = D.proyecto, I = D.infra, pr = D.problematica, h = await huella();
-  const oculta = (s) => ($("oIp")?.checked !== false ? String(s).replace(/(\d+\.\d+)\.\d+\.\d+/g, "$1.x.x") : s);
+  const oculta = (s) => ($("oIp")?.checked !== false ? String(s).replace(/\b(\d+\.\d+)\.\d+\.\d+\b/g, (ip, ini) => (/^(0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.)/.test(ip) ? ip : ini + ".x.x")) : s);
   let nT = 0, nF = 0;
   const tabla = (titulo, cab, filas, clase = "") => `<figure class="d-tabla ${clase} ${filas.length <= 8 ? "corta" : ""}"><figcaption>Tabla ${++nT}. ${titulo}</figcaption><table><thead><tr>${cab.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${
     filas.length ? filas.map((f) => `<tr>${f.map((c) => `<td${/^[^\s]{1,16}$/.test(String(c ?? "")) ? ' class="n"' : ""}>${escDoc(c)}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${cab.length}" class="vacio">Sin registros</td></tr>`}</tbody></table></figure>`;

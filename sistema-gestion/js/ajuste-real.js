@@ -5,7 +5,6 @@ function ajusteReal() {
   (T.reglas || []).forEach((r) => { r.sg = ren(r.sg); r.origen = ren(r.origen); if (r.origen === "200.0.0.1/32") r.origen = "Mi IP (/32)"; });
   (T.nodos || []).forEach((n) => (n.sg = ren(n.sg)));
   
-  (function fixTxt(o) { if (o && typeof o === "object") Object.keys(o).forEach((k) => { if (typeof o[k] === "string") o[k] = o[k].replace("Solo 80/443 expuestos", "Solo el puerto 80 expuesto"); else fixTxt(o[k]); }); })(D.problematica);
   const ds = (D.disponibilidad = D.disponibilidad || {});
   if (!ds.respaldo || /mysqldump/.test(ds.respaldo)) ds.respaldo = "Cron diario a las 03:30 (/etc/cron.d/respaldo-bd) ejecuta /usr/local/bin/respaldo-bd.sh: mariadb-dump comprimido con gzip en /respaldos/bd, volumen LUKS2 de bd-09. Conserva 7 días y registra en /var/log/respaldo-bd.log.";
   if (!ds.justificacion) ds.justificacion = "Ambas instancias en us-east-1a: la base de datos queda a un salto de red de la tienda y no hay costo de tráfico entre zonas. La pérdida de la zona se cubre con respaldo diario cifrado y snapshots EBS, que permiten reconstruir en otra zona.";
@@ -127,6 +126,19 @@ function ajusteReal() {
     (D.tareas || []).forEach((t) => { if (F[t.id]) { t.inicio = F[t.id][0]; t.termino = F[t.id][1]; } });
     (D.hitos || []).forEach((h) => { if (/AWS validado/i.test(h.nombre || "")) h.fecha = "2026-12-10"; });
     D.ajusteV3 = true;
+  }
+
+  /* v4: detalles de la revisión del PDF */
+  if (!D.ajusteV4) {
+    (D.tareas || []).forEach((t) => { if (t.id === "T-12") t.estado = "pendiente"; });
+    const pr = D.problematica || {};
+    Object.values(pr).forEach((L) => { if (Array.isArray(L)) L.forEach((x) => {
+      if (x && typeof x === "object") {
+        if (x.id === "N-03" && (!x.prioridad || x.prioridad === "—")) x.prioridad = "crítica";
+        if (/^D-0[345]$/.test(x.id || "") && (!x.tipo || x.tipo === "—")) x.tipo = "dependencia";
+        Object.keys(x).forEach((k) => { if (typeof x[k] === "string") x[k] = x[k].replace("Solo el puerto 80 expuesto", "Solo 80/443 expuestos"); });
+      } }); });
+    D.ajusteV4 = true;
   }
   /* evidencias: números repetidos y capturas subidas sin completar */
   const E = D.evidencias || [], vistos = new Set();

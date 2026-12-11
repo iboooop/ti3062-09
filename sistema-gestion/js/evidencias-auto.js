@@ -54,6 +54,7 @@ const CAPTURAS = {
   "44": ["Costo real en AWS", "Costo y uso registrado en la cuenta.", ""],
   "46": ["Solo tres usuarios en web-09", "Tras eliminar la cuenta ubuntu quedan admin09, dev09 y audit09.", "AC-2"],
   "47": ["Solo tres usuarios en bd-09", "Tras eliminar la cuenta ubuntu quedan admin09, dev09 y audit09.", "AC-2"],
+  "48": ["Consultas preparadas en la tienda", "El código usa PDO con prepare() y parámetros: los datos del formulario nunca se pegan dentro del SQL.", "RNF-03"],
   "45": ["Historial de commits (1/3)", "Commits del 10 y 11 de diciembre en el repositorio ti3062-09.", ""],
   "45b": ["Historial de commits (2/3)", "Commits del 10 y 6 de diciembre en el repositorio ti3062-09.", ""],
   "45c": ["Historial de commits (3/3)", "Commits del 5, 3 y 2 de diciembre y del 25 de noviembre: 29 commits en 7 días distintos.", ""]
