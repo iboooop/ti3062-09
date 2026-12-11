@@ -62,5 +62,42 @@ function ajusteReal() {
     { tipo: "comportamiento esperado", descripcion: "P4: bd-09 no logra salir a Internet. La falla del comando confirma que la subred privada está aislada.", requerimiento: "RNF-01", control: "SC-7", correccion: "No requiere corrección." }
   ].map((h, i) => Object.assign({ id: "H-" + String(i + 1).padStart(2, "0") }, h));
   D.validacionBase = true;
+
+  /* evaluación final: CIA, riesgos residuales, Gobierno TI y mejoras (solo si están vacíos) */
+  if (!D.evaluacionBase) {
+    const E = (D.evaluacion = D.evaluacion || {}), vacio = (o) => !o || !Object.values(o).some(Boolean);
+    if (vacio(E.verif)) E.verif = {
+      confidencialidad: "P2 (bd-09 inalcanzable desde Internet), P5 y P6 (SSH solo con llave y TOTP), P8 (respaldo ilegible con el volumen cerrado) y V1 (firewall coincide con los SG).",
+      integridad: "P7 y V2: el uso de sudo fuera de rol se rechaza y auditd registra los cambios en cuentas, sudoers y sshd. La app usa consultas preparadas y un usuario de BD sin permisos de borrado.",
+      disponibilidad: "P1 (la tienda responde e inserta), V3 (respaldo del día restaurado en una base de prueba), snapshots EBS completados y tiempo de respuesta de 484 ms."
+    };
+    if (vacio(E.impacto)) E.impacto = {
+      confidencialidad: "Los datos de clientes y pedidos solo se leen desde la tienda; una llave robada no basta para administrar y un respaldo copiado no se puede leer.",
+      integridad: "Cada cambio administrativo queda con responsable y rastro; un error o abuso se detecta y se puede revertir.",
+      disponibilidad: "Ante una falla se recupera la base desde el respaldo diario o la instancia completa desde un snapshot; la pérdida máxima es de un día de pedidos."
+    };
+    E.gobiernoTI = E.gobiernoTI || {};
+    const G = { identidad: "Tres cuentas nominales por rol (admin09, dev09, audit09), cada una con su llave ED25519; root sin acceso por SSH.",
+      acceso: "Mínimo privilegio: sudo acotado por rol, usuario de BD solo con SELECT, INSERT y UPDATE, y red segmentada con SG y UFW.",
+      monitoreo: "auditd registra cuentas, sudoers, sshd y comandos como root; SSH con LogLevel VERBOSE; el rol de auditoría puede revisar sin modificar.",
+      continuidad: "Snapshots EBS de ambas instancias y procedimiento de restauración probado; zona única compensada con respaldos.",
+      respaldo: "Respaldo diario automático a las 03:30 en un volumen cifrado LUKS2, con 7 días de retención y registro en /var/log/respaldo-bd.log." };
+    Object.keys(G).forEach((k) => { if (!E.gobiernoTI[k]) E.gobiernoTI[k] = G[k]; });
+    if (!D.mejoras || !D.mejoras.length) D.mejoras = [
+      { accion: "Registrar un dominio, instalar un certificado TLS y redirigir todo el tráfico a HTTPS (443).", control: "SC-8", evidencia: "Navegador con candado y redirección 80 → 443" },
+      { accion: "Asignar una Elastic IP a web-09 para que la dirección pública no cambie.", control: "AC-17", evidencia: "IP fija en EC2 y regla SSH sin cambios tras reiniciar" },
+      { accion: "Bloquear la cuenta ubuntu de la imagen y dejar solo las tres cuentas por rol.", control: "AC-2", evidencia: "passwd -S ubuntu en estado L" },
+      { accion: "Copiar los respaldos fuera de la instancia (S3 con cifrado) y automatizar snapshots con Data Lifecycle Manager.", control: "CP-9", evidencia: "Objetos en S3 y política DLM activa" },
+      { accion: "Enviar los registros de auditd y UFW a un sistema central con alertas (CloudWatch Logs).", control: "SI-4", evidencia: "Alarma ante intentos de sudo denegados" }
+    ].map((m, i) => Object.assign({ id: "M-" + String(i + 1).padStart(2, "0") }, m));
+    if (!D.riesgos || !D.riesgos.length) D.riesgos = [
+      { riesgo: "Datos de inicio de sesión viajan sin cifrar (solo HTTP).", impacto: "Un tercero en la misma red podría capturar credenciales de clientes.", probabilidad: "media", nivel: "alto", control: "SC-8", mejora: "M-01" },
+      { riesgo: "La IP pública de web-09 cambia al detener la instancia.", impacto: "La tienda queda inaccesible hasta actualizar la URL, el SG y la configuración SSH.", probabilidad: "alta", nivel: "medio", control: "AC-17", mejora: "M-02" },
+      { riesgo: "Cuenta ubuntu de la imagen aún existe.", impacto: "Si se cambiara AllowGroups por error, quedaría una cuenta sin dueño con acceso.", probabilidad: "baja", nivel: "medio", control: "AC-2", mejora: "M-03" },
+      { riesgo: "Respaldos y servidores en una sola zona (us-east-1a).", impacto: "Una caída de la zona deja la tienda fuera de línea hasta reconstruir desde snapshots.", probabilidad: "baja", nivel: "alto", control: "CP-9", mejora: "M-04" },
+      { riesgo: "Los registros de auditoría solo se revisan a mano dentro de cada servidor.", impacto: "Un ataque podría pasar inadvertido varias horas.", probabilidad: "media", nivel: "medio", control: "SI-4", mejora: "M-05" }
+    ].map((r, i) => Object.assign({ id: "RR-" + String(i + 1).padStart(2, "0") }, r));
+    D.evaluacionBase = true;
+  }
 }
 ajusteReal();

@@ -1143,89 +1143,130 @@
     {
       "id": "P1",
       "nombre": "tienda desde Internet",
-      "resultado": "pendiente",
+      "resultado": "aprobada",
       "objetivo": "Abrir la tienda desde Internet",
-      "comando": "curl -I http://<IP pública web-09>",
+      "comando": "curl -I http://<IP pública de web-09> y reserva desde el navegador",
       "esperado": "La tienda responde, inserta y lista",
-      "obtenido": "",
+      "obtenido": "HTTP 200 OK; la reserva PT-0001 se guarda y aparece en el panel del operador",
       "control": "SC-7",
-      "evidencia": ""
+      "evidencia": "E-14"
     },
     {
       "id": "P2",
       "nombre": "nmap a bd-09",
-      "resultado": "pendiente",
+      "resultado": "aprobada",
       "objetivo": "Escanear bd-09 desde afuera",
-      "comando": "nmap -Pn -p 22,3306 <IP>",
+      "comando": "nmap -Pn -p 22,3306 hacia bd-09 desde fuera de la VPC",
       "esperado": "Sin acceso: no tiene IP pública",
-      "obtenido": "",
+      "obtenido": "Ningún puerto responde: bd-09 no es alcanzable desde Internet",
       "control": "SC-7",
-      "evidencia": ""
+      "evidencia": "E-44"
     },
     {
       "id": "P3",
       "nombre": "web-09 → bd-09",
-      "resultado": "pendiente",
+      "resultado": "aprobada",
       "objetivo": "Conectar web-09 → bd-09 con el usuario de la app",
-      "comando": "mysql -h 10.9.2.10 -u tienda09 -p ti3062_09",
+      "comando": "mariadb -h 10.9.2.66 -u app_09 -p ti3062_09 (desde web-09)",
       "esperado": "Conecta solo desde web-09",
-      "obtenido": "",
+      "obtenido": "Conexión aceptada desde 10.9.1.121, único origen permitido por el usuario y por SG-bd-09",
       "control": "AC-6",
-      "evidencia": ""
+      "evidencia": "E-12"
     },
     {
       "id": "P4",
       "nombre": "salida desde bd-09",
-      "resultado": "pendiente",
+      "resultado": "aprobada",
       "objetivo": "Salir a Internet desde bd-09",
-      "comando": "curl -m 5 https://example.com",
+      "comando": "curl -m 5 https://example.com (en bd-09)",
       "esperado": "Falla",
-      "obtenido": "",
+      "obtenido": "Tiempo agotado: bd-09 no tiene ruta a Internet. Falla como se esperaba",
       "control": "SC-7",
-      "evidencia": ""
+      "evidencia": "E-18"
     },
     {
       "id": "P5",
-      "resultado": "pendiente",
+      "resultado": "aprobada",
       "objetivo": "SSH con contraseña o como root",
-      "comando": "ssh -o PubkeyAuthentication=no admin09@web-09",
+      "comando": "ssh -o PubkeyAuthentication=no admin09@web-09 ; ssh root@web-09",
       "esperado": "Rechazado",
-      "obtenido": "",
+      "obtenido": "Permission denied (publickey): no acepta contraseña ni ingreso como root",
       "control": "AC-17",
-      "evidencia": ""
+      "evidencia": "E-28"
     },
     {
       "id": "P6",
-      "resultado": "pendiente",
+      "resultado": "aprobada",
       "objetivo": "SSH admin sin código TOTP",
-      "comando": "ssh admin09@web-09 (sin código)",
+      "comando": "ssh admin09@web-09 con llave, sin código TOTP",
       "esperado": "Rechazado",
-      "obtenido": "",
+      "obtenido": "Sin el código TOTP el acceso se rechaza aunque la llave sea válida",
       "control": "IA-2(1)",
-      "evidencia": ""
+      "evidencia": "E-43"
     },
     {
       "id": "P7",
-      "resultado": "pendiente",
+      "resultado": "aprobada",
       "objetivo": "Comando fuera de sudoers.d",
-      "comando": "sudo <comando> ; sudo ausearch -m USER_CMD",
+      "comando": "sudo <comando fuera de su rol> (dev09) ; sudo ausearch -k uso_sudo",
       "esperado": "Denegado y registrado",
-      "obtenido": "",
+      "obtenido": "sudo responde que dev09 no tiene permiso y auditd registra el intento",
       "control": "AC-6",
-      "evidencia": ""
+      "evidencia": "E-40"
     },
     {
       "id": "P8",
-      "resultado": "pendiente",
+      "resultado": "aprobada",
       "objetivo": "Leer el volumen LUKS cerrado",
-      "comando": "sudo cryptsetup close respaldos ; sudo file -s /dev/xvdf",
+      "comando": "sudo cryptsetup close respaldos ; sudo grep -a -c <texto> /dev/nvme1n1",
       "esperado": "Datos ilegibles",
-      "obtenido": "",
+      "obtenido": "Cerrado: 0 coincidencias de texto (abierto: 2). Al reabrir con la llave vuelve a montarse",
       "control": "SC-28",
-      "evidencia": ""
+      "evidencia": "E-37"
     }
   ],
-  "hallazgos": [],
+  "hallazgos": [
+    {
+      "id": "H-01",
+      "tipo": "desviación",
+      "descripcion": "Al revisar los respaldos, sudo ls /respaldos/bd/*.sql.gz falló: el comodín lo expande el usuario sin privilegios, que no puede entrar a /respaldos (2770).",
+      "requerimiento": "RNF-05",
+      "control": "CP-9",
+      "correccion": "Revisar los respaldos como root (sudo bash -c '…'). El permiso restrictivo se mantiene porque protege los respaldos."
+    },
+    {
+      "id": "H-02",
+      "tipo": "riesgo",
+      "descripcion": "La tienda funciona solo con HTTP: los datos del formulario de inicio de sesión viajan sin cifrar.",
+      "requerimiento": "RF-05",
+      "control": "SC-8",
+      "correccion": "Registrar un dominio, instalar un certificado TLS (Let's Encrypt), abrir el 443 y redirigir el 80."
+    },
+    {
+      "id": "H-03",
+      "tipo": "riesgo",
+      "descripcion": "La IP pública de web-09 cambia cada vez que la instancia se detiene y se enciende; hay que actualizar la regla SSH del SG, la configuración SSH y la URL.",
+      "requerimiento": "RNF-02",
+      "control": "AC-17",
+      "correccion": "Asignar una Elastic IP a web-09."
+    },
+    {
+      "id": "H-04",
+      "tipo": "desviación",
+      "descripcion": "El usuario ubuntu de la imagen sigue existiendo. AllowGroups le niega el SSH, pero es una cuenta más fuera de los tres roles.",
+      "requerimiento": "RNF-02",
+      "control": "AC-2",
+      "correccion": "Bloquear la cuenta (sudo usermod -L -e 1 ubuntu) una vez validado el acceso de admin09."
+    },
+    {
+      "id": "H-05",
+      "tipo": "comportamiento esperado",
+      "descripcion": "P4: bd-09 no logra salir a Internet. La falla del comando confirma que la subred privada está aislada.",
+      "requerimiento": "RNF-01",
+      "control": "SC-7",
+      "correccion": "No requiere corrección."
+    }
+  ],
   "evaluacion": {
     "cia": {},
     "gobiernoTI": {
@@ -1408,32 +1449,32 @@
     {
       "id": "V1",
       "objetivo": "UFW coincide con los Security Groups",
-      "comando": "sudo ufw status numbered",
+      "comando": "sudo ufw status verbose (web-09 y bd-09)",
       "esperado": "Solo los puertos permitidos",
-      "obtenido": "",
-      "resultado": "pendiente",
+      "obtenido": "web-09: 80 y 22 con límite; bd-09: 3306 y 22 solo desde 10.9.1.121. Coincide con los Security Groups",
+      "resultado": "aprobada",
       "control": "SC-7",
-      "evidencia": ""
+      "evidencia": "E-20"
     },
     {
       "id": "V2",
       "objetivo": "auditd registra sudo y cambios críticos",
       "comando": "sudo auditctl -l",
       "esperado": "Reglas cargadas",
-      "obtenido": "",
-      "resultado": "pendiente",
+      "obtenido": "Reglas cuentas, sudoers, sshd, uso_sudo y comandos_root activas en ambas instancias",
+      "resultado": "aprobada",
       "control": "AU-2",
-      "evidencia": ""
+      "evidencia": "E-39"
     },
     {
       "id": "V3",
       "objetivo": "El respaldo diario existe y se restaura",
-      "comando": "ls -lh /respaldos",
+      "comando": "sudo ls -lh /respaldos/bd y restauración en base de prueba",
       "esperado": "Archivo del día",
-      "obtenido": "",
-      "resultado": "pendiente",
+      "obtenido": "Respaldo .sql.gz del día presente; restaurado en una base de prueba con datos coincidentes",
+      "resultado": "aprobada",
       "control": "CP-9",
-      "evidencia": ""
+      "evidencia": "E-34"
     }
   ],
   "historial": [],
@@ -1457,5 +1498,6 @@
     },
     "cierre": "documento generado con Nimbus Vault"
   },
-  "bitacoraBase": true
+  "bitacoraBase": true,
+  "validacionBase": true
 }
