@@ -151,6 +151,21 @@ function ajusteReal() {
     (D.mejoras || []).forEach((m) => { if (m.control === "CP-9" && /S3/.test(m.accion || "") && !/segunda zona/.test(m.accion)) m.accion += " A futuro, una segunda instancia web en otra zona detrás de un balanceador para tener alta disponibilidad."; });
     D.ajusteV5 = true;
   }
+
+  /* v6: últimas observaciones (P4, E-06, E-35, coherencia SSH SG/UFW) */
+  if (!D.ajusteV6) {
+    (D.pruebas || []).forEach((x) => { if (x.id === "P4") { x.comando = "curl -m 5 https://www.google.com ; ping -c 3 8.8.8.8 (en bd-09)"; x.obtenido = "curl: tiempo agotado a los 5000 ms; ping: 100 % de paquetes perdidos. bd-09 no tiene ruta a Internet: falla como se esperaba"; } });
+    (D.verificaciones || []).forEach((x) => { if (x.id === "V1") x.obtenido = "web-09: 80 y 443 abiertos y 22 con límite de intentos; bd-09: 3306 y 22 solo desde 10.9.1.121. El origen del 22 en web-09 lo restringe SG-web-09 a la IP del administrador; UFW agrega el límite de intentos (ver H-06)."; });
+    (D.evidencias || []).forEach((e) => {
+      if (e.titulo === "Reglas de SG-bd-09") e.descripcion = "3306 y 22 aceptados solo desde SG-web-09 (en la consola aparece por su ID, sg-03cd3442cd00944e4); nada desde Internet.";
+      if (/^Hallazgo: permisos de \/respaldos/.test(e.titulo || "")) e.descripcion = "Captura del hallazgo H-01: el primer intento falla (No such file or directory) porque el comodín lo expande un usuario sin permisos; luego se lista como root. La restauración exitosa es E-34.";
+    });
+    if ((D.hallazgos || []).length && !D.hallazgos.some((h) => /UFW permite el 22/.test(h.descripcion || ""))) {
+      const n = Math.max(...D.hallazgos.map((h) => +String(h.id).split("-")[1] || 0)) + 1;
+      D.hallazgos.push({ id: "H-" + String(n).padStart(2, "0"), tipo: "desviación", descripcion: "En web-09, UFW permite el 22 desde cualquier origen (con límite de intentos), mientras SG-web-09 lo restringe a la IP del administrador.", requerimiento: "RNF-09", control: "SC-7", correccion: "Decisión documentada: el SG filtra el origen y UFW limita los intentos (defensa en capas). No se fija la IP en UFW porque la IP del administrador es dinámica y un cambio bloquearía el acceso; si se asigna IP fija, se agrega ufw limit from <IP>/32 to any port 22." });
+    }
+    D.ajusteV6 = true;
+  }
   /* evidencias: números repetidos y capturas subidas sin completar */
   const E = D.evidencias || [], vistos = new Set();
   let max = Math.max(0, ...E.map((e) => +String(e.id).split("-")[1] || 0));
