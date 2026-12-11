@@ -619,20 +619,154 @@
   ],
   "bitacora": [
     {
-      "id": "B-01",
       "fecha": "09/12/2026",
-      "responsable": "Taís Cruz",
       "instancia": "AWS",
-      "accion": "Lanzamiento EC2\nweb09 y bd09",
-      "comando": "Thu Dec 10 2026 21:17:33 GMT-0300 (hora de verano de Chile) (about 2 hours)"
+      "accion": "VPC-09 10.9.0.0/16 con subred pública 10.9.1.0/24, privada 10.9.2.0/24 e Internet Gateway",
+      "comando": "Consola VPC · tablas de rutas",
+      "responsable": "Taís Cruz",
+      "control": "SC-7",
+      "evidencia": "",
+      "id": "B-01"
     },
     {
-      "id": "B-02",
-      "fecha": "10/12/2026",
-      "responsable": "Taís Cruz",
+      "fecha": "09/12/2026",
       "instancia": "AWS",
-      "comando": "Thu Dec 10 2026 22:17:38 GMT-0300 (hora de verano de Chile)",
-      "accion": "Lanzamiento instantáneas web09 y bd09"
+      "accion": "Security Groups: 80 abierto, 22 solo desde la IP del administrador; 3306 y 22 hacia bd-09 solo desde SG-web-09",
+      "comando": "SG-web-09 · SG-bd-09",
+      "responsable": "Taís Cruz",
+      "control": "SC-7",
+      "evidencia": "",
+      "id": "B-02"
+    },
+    {
+      "fecha": "09/12/2026",
+      "instancia": "AWS",
+      "accion": "Instancias t3.micro Ubuntu 24.04 con llave ED25519; bd-09 sin IP pública",
+      "comando": "Consola EC2",
+      "responsable": "Taís Cruz",
+      "control": "AC-17",
+      "evidencia": "",
+      "id": "B-03"
+    },
+    {
+      "fecha": "09/12/2026",
+      "instancia": "bd-09",
+      "accion": "MariaDB escucha solo en la IP privada; usuario de la app con SELECT, INSERT y UPDATE desde web-09",
+      "comando": "bind-address = 10.9.2.66 · GRANT a app_09@10.9.1.121",
+      "responsable": "Taís Cruz",
+      "control": "AC-6",
+      "evidencia": "",
+      "id": "B-04"
+    },
+    {
+      "fecha": "09/12/2026",
+      "instancia": "web-09",
+      "accion": "Tienda PHP con Apache: listado de carpetas apagado, sin versión en cabeceras, credenciales fuera del código",
+      "comando": "/etc/apache2/conf-available/pinktape.conf · /etc/pinktape/config.php (640)",
+      "responsable": "Taís Cruz",
+      "control": "CM-6",
+      "evidencia": "",
+      "id": "B-05"
+    },
+    {
+      "fecha": "09/12/2026",
+      "instancia": "AWS",
+      "accion": "NAT Gateway temporal para instalar paquetes en bd-09; luego eliminado y ruta privada solo local",
+      "comando": "Tabla de rutas privada",
+      "responsable": "Taís Cruz",
+      "control": "SC-7",
+      "evidencia": "",
+      "id": "B-06"
+    },
+    {
+      "fecha": "09/12/2026",
+      "instancia": "web-09",
+      "accion": "Firewall de host: 80 permitido, 22 con límite de intentos",
+      "comando": "ufw allow 80/tcp · ufw limit 22/tcp",
+      "responsable": "Taís Cruz",
+      "control": "CM-6",
+      "evidencia": "",
+      "id": "B-07"
+    },
+    {
+      "fecha": "09/12/2026",
+      "instancia": "bd-09",
+      "accion": "Firewall de host: 3306 y 22 solo desde web-09",
+      "comando": "ufw allow from 10.9.1.121 to any port 3306,22",
+      "responsable": "Taís Cruz",
+      "control": "SC-7",
+      "evidencia": "",
+      "id": "B-08"
+    },
+    {
+      "fecha": "09/12/2026",
+      "instancia": "web-09 / bd-09",
+      "accion": "Grupos por área, usuarios admin09, dev09 y audit09, carpetas /srv/areas y sudo por rol",
+      "comando": "/etc/sudoers.d/10-ti3062-09",
+      "responsable": "Taís Cruz",
+      "control": "AC-6",
+      "evidencia": "",
+      "id": "B-09"
+    },
+    {
+      "fecha": "09/12/2026",
+      "instancia": "web-09 / bd-09",
+      "accion": "SSH endurecido: sin root ni contraseña, solo llave, MaxAuthTries 3, AllowGroups",
+      "comando": "/etc/ssh/sshd_config.d/10-endurecimiento.conf",
+      "responsable": "Taís Cruz",
+      "control": "AC-17",
+      "evidencia": "",
+      "id": "B-10"
+    },
+    {
+      "fecha": "09/12/2026",
+      "instancia": "web-09 / bd-09",
+      "accion": "TOTP obligatorio para el grupo administracion09",
+      "comando": "pam_google_authenticator · Match Group administracion09",
+      "responsable": "Taís Cruz",
+      "control": "IA-2(1)",
+      "evidencia": "",
+      "id": "B-11"
+    },
+    {
+      "fecha": "09/12/2026",
+      "instancia": "bd-09",
+      "accion": "Volumen de respaldos cifrado LUKS2 montado en /respaldos",
+      "comando": "cryptsetup luksFormat · /etc/crypttab · /etc/fstab",
+      "responsable": "Taís Cruz",
+      "control": "SC-28",
+      "evidencia": "",
+      "id": "B-12"
+    },
+    {
+      "fecha": "09/12/2026",
+      "instancia": "bd-09",
+      "accion": "Respaldo diario automático de la base y restauración probada",
+      "comando": "/usr/local/bin/respaldo-bd.sh · /etc/cron.d/respaldo-bd",
+      "responsable": "Taís Cruz",
+      "control": "CP-9",
+      "evidencia": "",
+      "id": "B-13"
+    },
+    {
+      "fecha": "10/12/2026",
+      "instancia": "web-09 / bd-09",
+      "accion": "Auditoría de cuentas, sudoers, sshd y comandos como root",
+      "comando": "/etc/audit/rules.d/ti3062-09.rules",
+      "responsable": "Taís Cruz",
+      "control": "AU-2",
+      "evidencia": "",
+      "id": "B-14"
+    },
+    {
+      "fecha": "10/12/2026",
+      "instancia": "AWS",
+      "accion": "Snapshots EBS de los volúmenes de ambas instancias",
+      "comando": "Consola EC2 · Snapshots",
+      "responsable": "Taís Cruz",
+      "control": "CP-10",
+      "evidencia": "",
+      "id": "B-15"
     }
   ],
   "evidencias": [],
@@ -953,5 +1087,6 @@
       "baja": "Deseable. Queda anotada como mejora futura."
     },
     "cierre": "documento generado con Nimbus Vault"
-  }
+  },
+  "bitacoraBase": true
 }
