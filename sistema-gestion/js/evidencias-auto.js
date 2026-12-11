@@ -1,6 +1,8 @@
 /* evidencias-auto.js · al subir una captura con el nombre de la carpeta de capturas,
    completa título, descripción y "Corresponde a", y la liga al registro de bitácora que respalda. */
 const CAPTURAS = {
+  "01a": ["Subredes de VPC-09", "Vista previa de la VPC con subred pública 10.9.1.0/24 y privada 10.9.2.0/24 en us-east-1a.", "SC-7"],
+  "01b": ["Conexiones de VPC-09", "Vista previa de tablas de rutas e Internet Gateway antes de crear la VPC.", "SC-7"],
   "01c": ["Mapa de VPC-09", "Subredes pública y privada, tablas de rutas e Internet Gateway de VPC-09.", "SC-7", "VPC-09"],
   "02": ["Reglas de SG-web-09", "Entrada: 80 desde Internet y 22 solo desde la IP del administrador (IP oculta en parte).", "SC-7", "Security Groups"],
   "03a": ["Lista de Security Groups", "SG-web-09 y SG-bd-09 creados dentro de VPC-09.", "SC-7"],
@@ -46,7 +48,8 @@ const CAPTURAS = {
   "41": ["Snapshots EBS", "Snapshots de los volúmenes de web-09 y bd-09, todos completados.", "CP-10", "Snapshots"],
   "42": ["Tiempo de respuesta de la tienda", "La página principal responde en unos 484 ms, bajo los 2 segundos.", "RNF-08"],
   "43": ["Calculadora oficial de AWS", "Estimación mensual de US$20,11: 2 t3.micro, 16 GB gp3 y 1 IP pública.", ""],
-  "44": ["Costo real en AWS", "Costo y uso registrado en la cuenta.", ""]
+  "44": ["Costo real en AWS", "Costo y uso registrado en la cuenta.", ""],
+  "45": ["Historial de commits del repositorio", "Commits en GitHub con la evolución de la tienda y del sistema de gestión.", ""]
 };
 function autoEvidencia(e, nombre) {
   const clave = (nombre.match(/^(\d+[a-z]?)/i) || [])[1];
