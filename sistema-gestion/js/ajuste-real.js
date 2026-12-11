@@ -33,5 +33,34 @@ function ajusteReal() {
     ].map(([inst, accion, comando, control]) => ({ fecha: "", instancia: inst, accion, comando, responsable: r, control, evidencia: "" }));
     D.bitacora = [...base, ...(D.bitacora || [])].map((x, i) => Object.assign(x, { id: "B-" + String(i + 1).padStart(2, "0") }));
   }
+
+  /* validación: resultados reales de P1–P8 y V1–V3 */
+  const V = {
+    P1: ["curl -I http://<IP pública de web-09> y reserva desde el navegador", "La tienda responde, inserta y lista", "HTTP 200 OK; la reserva PT-0001 se guarda y aparece en el panel del operador"],
+    P2: ["nmap -Pn -p 22,3306 hacia bd-09 desde fuera de la VPC", "Sin acceso: no tiene IP pública", "Ningún puerto responde: bd-09 no es alcanzable desde Internet"],
+    P3: ["mariadb -h 10.9.2.66 -u app_09 -p ti3062_09 (desde web-09)", "Conecta solo desde web-09", "Conexión aceptada desde 10.9.1.121, único origen permitido por el usuario y por SG-bd-09"],
+    P4: ["curl -m 5 https://example.com (en bd-09)", "Falla", "Tiempo agotado: bd-09 no tiene ruta a Internet. Falla como se esperaba"],
+    P5: ["ssh -o PubkeyAuthentication=no admin09@web-09 ; ssh root@web-09", "Rechazado", "Permission denied (publickey): no acepta contraseña ni ingreso como root"],
+    P6: ["ssh admin09@web-09 con llave, sin código TOTP", "Rechazado", "Sin el código TOTP el acceso se rechaza aunque la llave sea válida"],
+    P7: ["sudo <comando fuera de su rol> (dev09) ; sudo ausearch -k uso_sudo", "Denegado y registrado", "sudo responde que dev09 no tiene permiso y auditd registra el intento"],
+    P8: ["sudo cryptsetup close respaldos ; sudo grep -a -c <texto> /dev/nvme1n1", "Datos ilegibles", "Cerrado: 0 coincidencias de texto (abierto: 2). Al reabrir con la llave vuelve a montarse"],
+    V1: ["sudo ufw status verbose (web-09 y bd-09)", "Solo los puertos permitidos", "web-09: 80 y 22 con límite; bd-09: 3306 y 22 solo desde 10.9.1.121. Coincide con los Security Groups"],
+    V2: ["sudo auditctl -l", "Reglas cargadas", "Reglas cuentas, sudoers, sshd, uso_sudo y comandos_root activas en ambas instancias"],
+    V3: ["sudo ls -lh /respaldos/bd y restauración en base de prueba", "Archivo del día", "Respaldo .sql.gz del día presente; restaurado en una base de prueba con datos coincidentes"]
+  };
+  const evPor = { V1: "Firewall de host en bd-09", V2: "Reglas de auditoría en web-09" };
+  (D.pruebas || []).concat(D.verificaciones || []).forEach((x) => {
+    const v = V[x.id]; if (!v) return;
+    if (!D.validacionBase) { x.comando = v[0]; x.esperado = v[1]; x.obtenido = v[2]; x.resultado = "aprobada"; }
+    if (!x.evidencia) { const e = (D.evidencias || []).find((e) => e.ref === x.id || e.titulo === evPor[x.id]); if (e) x.evidencia = e.id; }
+  });
+  if (!D.validacionBase && (!D.hallazgos || !D.hallazgos.length)) D.hallazgos = [
+    { tipo: "desviación", descripcion: "Al revisar los respaldos, sudo ls /respaldos/bd/*.sql.gz falló: el comodín lo expande el usuario sin privilegios, que no puede entrar a /respaldos (2770).", requerimiento: "RNF-05", control: "CP-9", correccion: "Revisar los respaldos como root (sudo bash -c '…'). El permiso restrictivo se mantiene porque protege los respaldos." },
+    { tipo: "riesgo", descripcion: "La tienda funciona solo con HTTP: los datos del formulario de inicio de sesión viajan sin cifrar.", requerimiento: "RF-05", control: "SC-8", correccion: "Registrar un dominio, instalar un certificado TLS (Let's Encrypt), abrir el 443 y redirigir el 80." },
+    { tipo: "riesgo", descripcion: "La IP pública de web-09 cambia cada vez que la instancia se detiene y se enciende; hay que actualizar la regla SSH del SG, la configuración SSH y la URL.", requerimiento: "RNF-02", control: "AC-17", correccion: "Asignar una Elastic IP a web-09." },
+    { tipo: "desviación", descripcion: "El usuario ubuntu de la imagen sigue existiendo. AllowGroups le niega el SSH, pero es una cuenta más fuera de los tres roles.", requerimiento: "RNF-02", control: "AC-2", correccion: "Bloquear la cuenta (sudo usermod -L -e 1 ubuntu) una vez validado el acceso de admin09." },
+    { tipo: "comportamiento esperado", descripcion: "P4: bd-09 no logra salir a Internet. La falla del comando confirma que la subred privada está aislada.", requerimiento: "RNF-01", control: "SC-7", correccion: "No requiere corrección." }
+  ].map((h, i) => Object.assign({ id: "H-" + String(i + 1).padStart(2, "0") }, h));
+  D.validacionBase = true;
 }
 ajusteReal();
