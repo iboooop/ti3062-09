@@ -140,6 +140,17 @@ function ajusteReal() {
       } }); });
     D.ajusteV4 = true;
   }
+
+  /* v5: aclaraciones de la revisión externa (nmap y zona única) */
+  if (!D.ajusteV5) {
+    (D.evidencias || []).forEach((e) => { if (e.titulo === "P2 · nmap a bd-09") e.descripcion = "Primero se escanea la IP pública de web-09 (responden 22 y 80; 3306 filtrado). Luego la IP privada de bd-09 (10.9.2.66): 22 y 3306 filtrados, bd-09 no es alcanzable desde Internet."; });
+    (D.pruebas || []).forEach((x) => { if (x.id === "P2") { x.comando = "nmap -Pn -p 22,80,3306 <IP pública de web-09> ; nmap -Pn -p 22,3306 10.9.2.66 (desde fuera de la VPC)"; x.obtenido = "La IP pública solo pertenece a web-09 (22 y 80 abiertos, 3306 filtrado). bd-09 no tiene IP pública y su IP privada no responde desde Internet."; } });
+    const ds = D.disponibilidad || {};
+    if (ds.justificacion && !/alta disponibilidad/.test(ds.justificacion)) ds.justificacion += " Los snapshots y respaldos permiten recuperar, pero no son alta disponibilidad: la zona única sigue siendo un punto de falla, registrado como riesgo residual RR-03.";
+    (D.riesgos || []).forEach((r) => { if (/sola zona/.test(r.riesgo || "")) r.impacto = "Una caída de us-east-1a deja la tienda fuera de línea (punto único de falla) hasta reconstruir desde snapshots en otra zona; no hay redundancia activa."; });
+    (D.mejoras || []).forEach((m) => { if (m.control === "CP-9" && /S3/.test(m.accion || "") && !/segunda zona/.test(m.accion)) m.accion += " A futuro, una segunda instancia web en otra zona detrás de un balanceador para tener alta disponibilidad."; });
+    D.ajusteV5 = true;
+  }
   /* evidencias: números repetidos y capturas subidas sin completar */
   const E = D.evidencias || [], vistos = new Set();
   let max = Math.max(0, ...E.map((e) => +String(e.id).split("-")[1] || 0));

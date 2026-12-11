@@ -97,6 +97,17 @@ async function armarDocumento() {
 
   <section class="d-sec">${cabSec(3)}
     ${tabla("Comparación de proveedores (costo mensual de referencia en USD)", ["Proveedor", "Servicio", "Costo / mes", "Consulta", "Beneficios", "Limitaciones", "Riesgos"], D.cloud.fuentes.map((f) => [f.proveedor, PRECIOS[f.proveedor]?.maquina, totalCosto(f.proveedor), f.fecha, f.beneficios, f.limitaciones, f.riesgos]), "chica")}
+    ${(() => { const c = D.cloud.calc || {}, provs = D.cloud.fuentes.map((f) => f.proveedor), sup = `${c.instancias} instancias × ${c.horas} h al mes, ${c.disco} GB de disco por instancia, 1 IP pública${c.nat ? ", NAT Gateway" : ""}; región del este de EE. UU., precios bajo demanda`;
+      const total = (p) => Math.round((D.cloud.criterios || []).reduce((a, k) => a + (k.peso * (+k[p] || 0)) / 5, 0));
+      return tabla("Fuente de los costos", ["Proveedor", "Calculadora oficial", "Fecha de consulta", "Supuestos del cálculo"], D.cloud.fuentes.map((f) => [f.proveedor, f.fuente || PRECIOS[f.proveedor]?.fuente, f.fecha, sup]), "chica") +
+        tabla("Servicios equivalentes", ["Aspecto", ...provs], [
+          ["Cómputo", ...provs.map((p) => PRECIOS[p]?.maquina)],
+          ["Red aislada", ...provs.map((p) => ({ AWS: "VPC + subredes + Security Groups", Azure: "VNet + subredes + NSG", "Google Cloud": "VPC + subredes + reglas de firewall" })[p])],
+          ["Seguridad de acceso", ...provs.map((p) => ({ AWS: "Security Groups por referencia; SSH con llave y TOTP en el SO", Azure: "NSG por regla; SSH con llave y TOTP en el SO", "Google Cloud": "Reglas por etiqueta de red; SSH con llave y TOTP en el SO" })[p])],
+          ["Disponibilidad", ...provs.map((p) => ({ AWS: "Varias zonas en la región us-east-1; snapshots EBS", Azure: "Zonas de disponibilidad en East US; instantáneas de disco", "Google Cloud": "Varias zonas en us-east1; snapshots de disco persistente" })[p])],
+          ["Base de datos", ...provs.map((p) => ({ AWS: "MariaDB en EC2 en subred privada", Azure: "MariaDB en VM en subred privada", "Google Cloud": "MariaDB en VM en subred privada" })[p])],
+          ["Costo mensual (USD)", ...provs.map((p) => totalCosto(p))]], "chica") +
+        tabla("Criterios de selección (nota de 1 a 5, ponderada por peso)", ["Criterio", "Peso", ...provs], [...(D.cloud.criterios || []).map((k) => [k.c, k.peso + "%", ...provs.map((p) => k[p])]), ["Puntaje total (de 100)", "100%", ...provs.map((p) => total(p))]], "chica"); })()}
     <div class="d-nota"><b>Proveedor seleccionado: ${escDoc(D.cloud.seleccion)}</b><br>${escDoc(D.cloud.justificacion)}${(D.cloud.rnfDecision || []).length ? `<br><b>RNF que respaldan la decisión:</b> ${escDoc(D.cloud.rnfDecision.join(", "))}` : ""}</div>
   </section>
 
