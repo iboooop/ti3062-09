@@ -6,7 +6,7 @@
     "docente": "Daniel Ruz Moreno",
     "tienda": "Pink Tape",
     "entrega": "2026-12-17",
-    "urlSistema": "https://ti3062-09.pages.dev",
+    "urlSistema": "https://ti3062-09-tcruz.pages.dev",
     "urlRepo": "https://github.com/iboooop/ti3062-09",
     "titulo": "Plataforma segura en la nube para Pink Tape",
     "institucion": "INACAP",
@@ -166,7 +166,7 @@
       "inicio": "2026-12-16",
       "termino": "2026-12-16",
       "dependeDe": "T-11",
-      "estado": "pendiente",
+      "estado": "completada",
       "responsable": "Taís Cruz"
     }
   ],
@@ -271,6 +271,12 @@
         "tipo": "limitación",
         "descripcion": "AWS no permite nombres de grupo que empiecen con 'sg-'",
         "impacto": "Se usan SG-web-09 y SG-bd-09 en lugar de sg-web-09 y sg-bd-09."
+      },
+      {
+        "id": "D-08",
+        "tipo": "limitación",
+        "descripcion": "El subdominio ti3062-09.pages.dev ya estaba tomado en Cloudflare Pages por otro proyecto",
+        "impacto": "El sistema se publica en ti3062-09-tcruz.pages.dev, que conserva el número de lista 09"
       }
     ],
     "impacto": "Quedan comprometidos los clientes (sus datos personales quedan expuestos), el dinero (ventas y pedidos perdidos) y la confianza en la tienda.",
@@ -1632,5 +1638,6 @@
   "ajusteV3": true,
   "ajusteV4": true,
   "ajusteV5": true,
-  "ajusteV6": true
+  "ajusteV6": true,
+  "ajusteV7": true
 }

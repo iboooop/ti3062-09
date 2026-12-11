@@ -6,7 +6,7 @@ window.DATOS = {
   proyecto: {
     estudiante: "Taís Cruz", lista: "09", asignatura: "TI3062", docente: "Daniel Ruz Moreno",
     tienda: "Pink Tape", entrega: "2026-12-17",
-    urlSistema: "https://ti3062-09-tcruz.pages.dev", urlRepo: "https://github.com/iboooop/ti3062-09"
+    urlSistema: "https://ti3062-09.pages.dev", urlRepo: "https://github.com/iboooop/ti3062-09"
   },
   hitos: [
     { id: "H-01", nombre: "diseño y requerimientos", fecha: "2026-12-07" },

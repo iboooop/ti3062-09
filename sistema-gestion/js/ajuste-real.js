@@ -175,6 +175,14 @@ function ajusteReal() {
     if (Array.isArray(dep) && !dep.some((d) => d.id === "D-08")) dep.push({ id: "D-08", tipo: "limitación", descripcion: "El subdominio ti3062-09.pages.dev ya estaba tomado en Cloudflare Pages por otro proyecto", impacto: "El sistema se publica en ti3062-09-tcruz.pages.dev, que conserva el número de lista 09" });
     D.ajusteV7 = true;
   }
+
+  /* v8: ti3062-09.pages.dev quedó libre: se vuelve a la URL de la pauta */
+  if (!D.ajusteV8) {
+    if (D.proyecto && /ti3062-09-tcruz\.pages\.dev/.test(D.proyecto.urlSistema || "")) D.proyecto.urlSistema = "https://ti3062-09.pages.dev";
+    const dep = (D.problematica || {}).dependencias;
+    if (Array.isArray(dep)) { const i = dep.findIndex((d) => d.id === "D-08" && /pages\.dev/.test(d.descripcion || "")); if (i >= 0) dep.splice(i, 1); }
+    D.ajusteV8 = true;
+  }
   /* evidencias: números repetidos y capturas subidas sin completar */
   const E = D.evidencias || [], vistos = new Set();
   let max = Math.max(0, ...E.map((e) => +String(e.id).split("-")[1] || 0));
