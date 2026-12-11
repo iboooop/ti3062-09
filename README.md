@@ -10,7 +10,7 @@ Caso: **Pink Tape**, tienda de discos (vinilos, cassettes y CDs) que necesita un
 |---|---|
 | **Autora** | Taís Cruz · N° de lista 09 |
 | **Asignatura** | TI3062 · Gestión de Seguridad de la Información · INACAP |
-| **Sistema publicado** | https://ti3062-09.pages.dev |
+| **Sistema publicado** | https://ti3062-09-tcruz.pages.dev |
 | **Repositorio** | https://github.com/iboooop/ti3062-09 |
 
 ---
@@ -69,7 +69,7 @@ flowchart LR
 
 ## Cómo usarlo
 
-1. Entra a https://ti3062-09.pages.dev o abre `sistema-gestion/index.html` en el navegador.
+1. Entra a https://ti3062-09-tcruz.pages.dev o abre `sistema-gestion/index.html` en el navegador.
 2. Recorre las secciones en orden con el menú lateral. Los cambios se guardan solos.
    - Al trabajar en el propio computador (Chrome o Edge), en **Documento y datos → Carpeta del repositorio** se puede conectar `sistema-gestion/data`: desde ahí `proyecto-09.json` se actualiza solo y basta con hacer commit y push.
 3. En **Documento y datos**:

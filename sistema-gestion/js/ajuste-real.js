@@ -166,6 +166,15 @@ function ajusteReal() {
     }
     D.ajusteV6 = true;
   }
+
+  /* v7: URL publicada (ti3062-09.pages.dev estaba tomado) */
+  if (!D.ajusteV7) {
+    const U = "https://ti3062-09-tcruz.pages.dev";
+    if (D.proyecto && (!D.proyecto.urlSistema || /ti3062-09\.pages\.dev/.test(D.proyecto.urlSistema))) D.proyecto.urlSistema = U;
+    const dep = (D.problematica || {}).dependencias;
+    if (Array.isArray(dep) && !dep.some((d) => d.id === "D-08")) dep.push({ id: "D-08", tipo: "limitación", descripcion: "El subdominio ti3062-09.pages.dev ya estaba tomado en Cloudflare Pages por otro proyecto", impacto: "El sistema se publica en ti3062-09-tcruz.pages.dev, que conserva el número de lista 09" });
+    D.ajusteV7 = true;
+  }
   /* evidencias: números repetidos y capturas subidas sin completar */
   const E = D.evidencias || [], vistos = new Set();
   let max = Math.max(0, ...E.map((e) => +String(e.id).split("-")[1] || 0));
