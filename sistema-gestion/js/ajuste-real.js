@@ -120,6 +120,14 @@ function ajusteReal() {
     D.ajusteV2 = true;
   }
 
+
+  /* v3: fechas de tareas de AWS según cuándo se hicieron */
+  if (!D.ajusteV3) {
+    const F = { "T-08": ["2026-12-09", "2026-12-09"], "T-09": ["2026-12-09", "2026-12-10"], "T-10": ["2026-12-10", "2026-12-10"] };
+    (D.tareas || []).forEach((t) => { if (F[t.id]) { t.inicio = F[t.id][0]; t.termino = F[t.id][1]; } });
+    (D.hitos || []).forEach((h) => { if (/AWS validado/i.test(h.nombre || "")) h.fecha = "2026-12-10"; });
+    D.ajusteV3 = true;
+  }
   /* evidencias: números repetidos y capturas subidas sin completar */
   const E = D.evidencias || [], vistos = new Set();
   let max = Math.max(0, ...E.map((e) => +String(e.id).split("-")[1] || 0));

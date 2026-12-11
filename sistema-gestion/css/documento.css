@@ -86,9 +86,10 @@
 
 /* impresión: solo el documento, en A4, con encabezado y número de página */
 @page{size:A4;margin:20mm 18mm 18mm 20mm;
+  @top-left{content:"Gestión de Seguridad de la Información (TI3062)";font:8pt "Nunito",sans-serif;color:#9aa0ab}
   @top-right{content:"Pink Tape · Documento técnico";font:8pt "Nunito",sans-serif;color:#9aa0ab}
   @bottom-center{content:counter(page);font:9pt "Nunito",sans-serif;color:#9aa0ab}}
-@page :first{@top-right{content:none}@bottom-center{content:none}}
+@page :first{@top-left{content:none}@top-right{content:none}@bottom-center{content:none}}
 @media print{
   html,body{background:#fff!important}
   body>*:not(#impresion){display:none!important}

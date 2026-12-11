@@ -346,7 +346,7 @@ function doc() {
   $("bExp").onclick = exportar; $("fImp").onchange = (e) => importar(e.target.files[0]);
   $("bBorrar").onclick = () => { if (confirm("¿Borrar lo guardado en este navegador y volver a los datos de ejemplo?")) { localStorage.removeItem(CLAVE); location.reload(); } };
   $("bPrev").onclick = async () => { $("hoja").innerHTML = await armarDocumento(); $("prevCaja").classList.remove("oculto"); $("prevCaja").scrollIntoView({ behavior: "smooth" }); };
-  $("bPdf").onclick = async () => { $("hoja").innerHTML = await armarDocumento(); $("prevCaja").classList.remove("oculto"); document.body.classList.add("imprimiendo"); const t = document.title; document.title = "TCruz-EVA4-SeguridadInformacion"; setTimeout(() => { print(); document.body.classList.remove("imprimiendo"); document.title = t; }, 200); };
+  $("bPdf").onclick = async () => { $("hoja").innerHTML = await armarDocumento(); $("prevCaja").classList.remove("oculto"); document.body.classList.add("imprimiendo"); const t = document.title; document.title = "TCruz-EVA4-GestionSeguridadInformacion-TI3062"; setTimeout(() => { print(); document.body.classList.remove("imprimiendo"); document.title = t; }, 200); };
 }
 function exportar() { guardar(); const b = new Blob([JSON.stringify(D, null, 2)], { type: "application/json" }), a = document.createElement("a");
   a.href = URL.createObjectURL(b); a.download = "proyecto-09.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); aviso("proyecto-09.json descargado"); }

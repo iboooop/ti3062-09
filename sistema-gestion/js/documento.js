@@ -135,7 +135,7 @@ async function imprimirDocumento() {
   if (!capa) { capa = document.createElement("div"); capa.id = "impresion"; document.body.appendChild(capa); }
   capa.innerHTML = html;
   const tituloAntes = document.title;
-  document.title = "TCruz-EVA4-SeguridadInformacion";
+  document.title = "TCruz-EVA4-GestionSeguridadInformacion-TI3062";
   const fin = () => { capa.innerHTML = ""; window.removeEventListener("afterprint", fin); setTimeout(() => (document.title = tituloAntes), 60000); };
   window.addEventListener("afterprint", fin);
   setTimeout(() => print(), 250);

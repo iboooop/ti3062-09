@@ -28,7 +28,7 @@
     {
       "id": "H-03",
       "nombre": "AWS validado",
-      "fecha": "2026-12-13"
+      "fecha": "2026-12-10"
     },
     {
       "id": "H-04",
@@ -119,8 +119,8 @@
       "nombre": "VPC-09, subredes y SG",
       "hito": "H-03",
       "rol": "administración",
-      "inicio": "2026-12-11",
-      "termino": "2026-12-11",
+      "inicio": "2026-12-09",
+      "termino": "2026-12-09",
       "dependeDe": "T-06",
       "estado": "completada",
       "responsable": "Taís Cruz"
@@ -130,8 +130,8 @@
       "nombre": "Endurecer web-09 y bd-09",
       "hito": "H-03",
       "rol": "administración",
-      "inicio": "2026-12-12",
-      "termino": "2026-12-12",
+      "inicio": "2026-12-09",
+      "termino": "2026-12-10",
       "dependeDe": "T-08",
       "estado": "completada",
       "responsable": "Taís Cruz"
@@ -141,8 +141,8 @@
       "nombre": "Pruebas P1–P8",
       "hito": "H-03",
       "rol": "auditoría",
-      "inicio": "2026-12-13",
-      "termino": "2026-12-13",
+      "inicio": "2026-12-10",
+      "termino": "2026-12-10",
       "dependeDe": "T-09",
       "estado": "completada",
       "responsable": "Taís Cruz"
@@ -1608,5 +1608,6 @@
   "bitacoraBase": true,
   "validacionBase": true,
   "evaluacionBase": true,
-  "ajusteV2": true
+  "ajusteV2": true,
+  "ajusteV3": true
 }
