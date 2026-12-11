@@ -270,7 +270,7 @@ function evid() {
   const subir = (f, sigue) => { if (!f || !f.type.startsWith("image/")) return sigue && sigue(); if (!$("chkSeg").checked) return aviso("Primero confirma que revisaste la captura");
     const img = new Image(), r = new FileReader(); r.onload = () => { img.onload = () => { const k = Math.min(1, 1500 / Math.max(img.width, img.height)), c = document.createElement("canvas");
       c.width = img.width * k; c.height = img.height * k; c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      const nueva = { id: "E-" + String(D.evidencias.length + 1).padStart(2, "0"), titulo: f.name.replace(/\.\w+$/, "").replace(/[-_]/g, " "), descripcion: "", ref: "", img: c.toDataURL("image/jpeg", .85), fecha: HOY };
+      const nueva = { id: "E-" + String(Math.max(0, ...D.evidencias.map((x) => +String(x.id).split("-")[1] || 0)) + 1).padStart(2, "0"), titulo: f.name.replace(/\.\w+$/, "").replace(/[-_]/g, " "), descripcion: "", ref: "", img: c.toDataURL("image/jpeg", .85), fecha: HOY };
       if (typeof autoEvidencia === "function") autoEvidencia(nueva, f.name); D.evidencias.push(nueva);
       if (sigue) return sigue(); $("chkSeg").checked = false; pinta(); menu("evid"); guardar(); aviso("Evidencia agregada: revisa título, descripción y referencia"); }; img.src = r.result; }; r.readAsDataURL(f); };
   const varios = (lista) => { const L = [...lista].filter((f) => f.type.startsWith("image/")).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); if (!L.length) return;
@@ -335,7 +335,7 @@ function doc() {
         <ul class="secs">${lista.map(([id, n, nom]) => `<li class="${S[id] === 100 ? "ok" : ""}"><span class="n">${n}</span><span>${nom}</span><span class="barra"><i style="width:${S[id]}%"></i></span><span class="v">${S[id]}%</span></li>`).join("")}</ul>
         <label class="interruptor"><input type="checkbox" id="oIp" checked> Ocultar parcialmente las IP públicas</label>
         <label class="interruptor"><input type="checkbox" id="oImg" checked> Incluir las imágenes de las evidencias</label>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="bPrev">Vista previa</button><button class="btn pri" id="bPdf">Descargar PDF</button><button class="btn" id="bWord">Descargar Word</button></div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="bPrev">Vista previa</button><button class="btn pri" id="bPdf">Descargar PDF</button></div></div>
       <div class="vidrio tarjeta"><h2>Datos del proyecto</h2><p class="sub">Todo se guarda solo en este navegador (${kb} KB). Exporta el JSON para respaldarlo y subirlo al repositorio como data/proyecto-09.json</p>
         <div class="huella"><span class="etq">HUELLA SHA-256 DEL PROYECTO</span><code id="hash">calculando…</code><span class="sub">Cambia con cualquier modificación: se imprime en el PDF para comprobar que el documento corresponde a estos datos</span></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" id="bExp">Exportar JSON</button><label class="btn">Importar JSON<input type="file" accept=".json,application/json" id="fImp" hidden></label><button class="btn" id="bBorrar">Restablecer datos de ejemplo</button></div></div>
@@ -346,8 +346,7 @@ function doc() {
   $("bExp").onclick = exportar; $("fImp").onchange = (e) => importar(e.target.files[0]);
   $("bBorrar").onclick = () => { if (confirm("¿Borrar lo guardado en este navegador y volver a los datos de ejemplo?")) { localStorage.removeItem(CLAVE); location.reload(); } };
   $("bPrev").onclick = async () => { $("hoja").innerHTML = await armarDocumento(); $("prevCaja").classList.remove("oculto"); $("prevCaja").scrollIntoView({ behavior: "smooth" }); };
-  $("bPdf").onclick = async () => { $("hoja").innerHTML = await armarDocumento(); $("prevCaja").classList.remove("oculto"); document.body.classList.add("imprimiendo"); const t = document.title; document.title = NOMBRE_DOC; setTimeout(() => { print(); document.body.classList.remove("imprimiendo"); document.title = t; }, 200); };
-  $("bWord").onclick = () => descargarWord();
+  $("bPdf").onclick = async () => { $("hoja").innerHTML = await armarDocumento(); $("prevCaja").classList.remove("oculto"); document.body.classList.add("imprimiendo"); const t = document.title; document.title = "TCruz-EVA4-SeguridadInformacion"; setTimeout(() => { print(); document.body.classList.remove("imprimiendo"); document.title = t; }, 200); };
 }
 function exportar() { guardar(); const b = new Blob([JSON.stringify(D, null, 2)], { type: "application/json" }), a = document.createElement("a");
   a.href = URL.createObjectURL(b); a.download = "proyecto-09.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); aviso("proyecto-09.json descargado"); }

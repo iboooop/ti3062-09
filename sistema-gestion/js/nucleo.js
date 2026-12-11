@@ -18,11 +18,11 @@ D.topologia = {
       duro: ["UFW activo", "sin IP pública", "LUKS en /respaldos", "cron respaldo diario"] }
   ],
   enlaces: [
-    { de: "internet", a: "igw", et: "" }, { de: "igw", a: "web", et: "80" },
+    { de: "internet", a: "igw", et: "" }, { de: "igw", a: "web", et: "80/443" },
     { de: "admin", a: "web", et: "22 · llave+TOTP" }, { de: "web", a: "bd", et: "3306 · 22" }
   ],
   reglas: [
-    { sg: "SG-web-09", puerto: "80", origen: "0.0.0.0/0" },
+    { sg: "SG-web-09", puerto: "80", origen: "0.0.0.0/0" }, { sg: "SG-web-09", puerto: "443", origen: "0.0.0.0/0" },
     { sg: "SG-web-09", puerto: "22", origen: "Mi IP (/32)" },
     { sg: "SG-bd-09", puerto: "3306", origen: "SG-web-09" }, { sg: "SG-bd-09", puerto: "22", origen: "SG-web-09" }
   ],
@@ -357,7 +357,7 @@ function simular(p) {
     if (!pasa) { dot.setAttribute("r", 14); setTimeout(() => dot.setAttribute("r", 8), 250); }
     setTimeout(() => dot.setAttribute("opacity", 0), 1600);
     const bien = pasa === esperado;
-    const txt = { P1: "La tienda responde desde Internet por el puerto 80.", P2: "bd-09 no tiene IP pública ni ruta: el tráfico no llega.", P3: bdOk ? "web-09 llega a bd-09 por 3306 (regla SG-web-09)." : "SG-bd-09 no acepta 3306 desde SG-web-09.", P4: tp.rutaTransitoria ? "bd-09 SALE a Internet: la ruta transitoria sigue activa." : "bd-09 no puede salir a Internet: está aislada." }[p];
+    const txt = { P1: "La tienda responde desde Internet por 80/443.", P2: "bd-09 no tiene IP pública ni ruta: el tráfico no llega.", P3: bdOk ? "web-09 llega a bd-09 por 3306 (regla SG-web-09)." : "SG-bd-09 no acepta 3306 desde SG-web-09.", P4: tp.rutaTransitoria ? "bd-09 SALE a Internet: la ruta transitoria sigue activa." : "bd-09 no puede salir a Internet: está aislada." }[p];
     res.className = "resultado " + (bien ? "ok" : "mal");
     res.innerHTML = `<b>${p} · ${pasa ? "pasa" : "bloqueado"}</b> — ${txt}<br>${bien ? "Resultado esperado." : "No es el resultado esperado: revisa la configuración."}`;
   };

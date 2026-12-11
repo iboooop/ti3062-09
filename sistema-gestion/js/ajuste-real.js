@@ -3,9 +3,8 @@
 function ajusteReal() {
   const T = D.topologia || {}, ren = (v) => (typeof v === "string" ? v.replace(/\bsg-(web|bd)-09\b/g, "SG-$1-09") : v);
   (T.reglas || []).forEach((r) => { r.sg = ren(r.sg); r.origen = ren(r.origen); if (r.origen === "200.0.0.1/32") r.origen = "Mi IP (/32)"; });
-  if (T.reglas) T.reglas = T.reglas.filter((r) => !(r.puerto === "443"));
   (T.nodos || []).forEach((n) => (n.sg = ren(n.sg)));
-  (T.enlaces || []).forEach((e) => { if (e.et === "80/443") e.et = "80"; });
+  
   (function fixTxt(o) { if (o && typeof o === "object") Object.keys(o).forEach((k) => { if (typeof o[k] === "string") o[k] = o[k].replace("Solo 80/443 expuestos", "Solo el puerto 80 expuesto"); else fixTxt(o[k]); }); })(D.problematica);
   const ds = (D.disponibilidad = D.disponibilidad || {});
   if (!ds.respaldo || /mysqldump/.test(ds.respaldo)) ds.respaldo = "Cron diario a las 03:30 (/etc/cron.d/respaldo-bd) ejecuta /usr/local/bin/respaldo-bd.sh: mariadb-dump comprimido con gzip en /respaldos/bd, volumen LUKS2 de bd-09. Conserva 7 días y registra en /var/log/respaldo-bd.log.";
@@ -17,12 +16,12 @@ function ajusteReal() {
     const W = D.infra.web || "web-09", B = D.infra.bd || "bd-09", r = "Taís Cruz";
     const base = [
       ["AWS", "VPC-09 10.9.0.0/16 con subred pública 10.9.1.0/24, privada 10.9.2.0/24 e Internet Gateway", "Consola VPC · tablas de rutas", "SC-7"],
-      ["AWS", "Security Groups: 80 abierto, 22 solo desde la IP del administrador; 3306 y 22 hacia bd-09 solo desde SG-web-09", "SG-web-09 · SG-bd-09", "SC-7"],
+      ["AWS", "Security Groups: 80 y 443 abiertos, 22 solo desde la IP del administrador; 3306 y 22 hacia bd-09 solo desde SG-web-09", "SG-web-09 · SG-bd-09", "SC-7"],
       ["AWS", "Instancias t3.micro Ubuntu 24.04 con llave ED25519; bd-09 sin IP pública", "Consola EC2", "AC-17"],
       [B, "MariaDB escucha solo en la IP privada; usuario de la app con SELECT, INSERT y UPDATE desde web-09", "bind-address = 10.9.2.66 · GRANT a app_09@10.9.1.121", "AC-6"],
       [W, "Tienda PHP con Apache: listado de carpetas apagado, sin versión en cabeceras, credenciales fuera del código", "/etc/apache2/conf-available/pinktape.conf · /etc/pinktape/config.php (640)", "CM-6"],
       ["AWS", "NAT Gateway temporal para instalar paquetes en bd-09; luego eliminado y ruta privada solo local", "Tabla de rutas privada", "SC-7"],
-      [W, "Firewall de host: 80 permitido, 22 con límite de intentos", "ufw allow 80/tcp · ufw limit 22/tcp", "CM-6"],
+      [W, "Firewall de host: 80 y 443 permitidos, 22 con límite de intentos", "ufw allow 80/tcp · ufw allow 443/tcp · ufw limit 22/tcp", "CM-6"],
       [B, "Firewall de host: 3306 y 22 solo desde web-09", "ufw allow from 10.9.1.121 to any port 3306,22", "SC-7"],
       [W + " / " + B, "Grupos por área, usuarios admin09, dev09 y audit09, carpetas /srv/areas y sudo por rol", "/etc/sudoers.d/10-ti3062-09", "AC-6"],
       [W + " / " + B, "SSH endurecido: sin root ni contraseña, solo llave, MaxAuthTries 3, AllowGroups", "/etc/ssh/sshd_config.d/10-endurecimiento.conf", "AC-17"],
@@ -100,5 +99,38 @@ function ajusteReal() {
     ].map((r, i) => Object.assign({ id: "RR-" + String(i + 1).padStart(2, "0") }, r));
     D.evaluacionBase = true;
   }
+
+  /* v2: 443 abierto en SG-web-09, IGW-09, cuenta ubuntu eliminada y tareas al día */
+  if (!D.ajusteV2) {
+    if (T.reglas && !T.reglas.some((r) => r.puerto === "443")) { const i = T.reglas.findIndex((r) => r.puerto === "80"); T.reglas.splice(i + 1, 0, { sg: "SG-web-09", puerto: "443", origen: "0.0.0.0/0" }); }
+    (T.enlaces || []).forEach((e) => { if (e.et === "80") e.et = "80/443"; });
+    const rep = (o) => { if (Array.isArray(o)) o.forEach((x, i) => (typeof x === "string" ? (o[i] = r1(x)) : rep(x))); else if (o && typeof o === "object") Object.keys(o).forEach((k) => (typeof o[k] === "string" ? (o[k] = r1(o[k])) : rep(o[k]))); };
+    const r1 = (x) => (x.startsWith("data:") ? x : x.replace(/VPC-09-igw/g, "IGW-09").replace("Security Groups: 80 abierto,", "Security Groups: 80 y 443 abiertos,").replace("Firewall de host: 80 permitido,", "Firewall de host: 80 y 443 permitidos,").replace("ufw allow 80/tcp · ufw limit 22/tcp", "ufw allow 80/tcp · ufw allow 443/tcp · ufw limit 22/tcp").replace("Solo el puerto 80 expuesto", "Solo 80/443 expuestos").replace("web-09: 80 y 22 con límite;", "web-09: 80, 443 y 22 con límite;"));
+    ["infra", "proyecto", "topologia", "problematica", "bitacora", "pruebas", "verificaciones", "disponibilidad"].forEach((k) => rep(D[k]));
+    (D.tareas || []).forEach((t) => { if (["T-04", "T-05"].includes(t.id)) t.estado = "completada"; if (t.id === "T-11") { t.estado = "completada"; t.inicio = "2026-12-10"; t.termino = "2026-12-11"; } });
+    const h = (D.hallazgos || []).find((x) => /usuario ubuntu/.test(x.descripcion || ""));
+    if (h) { h.tipo = "desviación"; h.descripcion = "El usuario ubuntu de la imagen seguía existiendo: era una cuarta cuenta, fuera de los tres roles (máximo 3 por instancia)."; h.correccion = "Corregido: se eliminó con sudo deluser --remove-home ubuntu en web-09 y bd-09; quedan solo admin09, dev09 y audit09."; }
+    const rr = (D.riesgos || []).findIndex((r) => /ubuntu/.test(r.riesgo || ""));
+    if (rr >= 0) {
+      const mId = D.riesgos[rr].mejora; D.riesgos.splice(rr, 1);
+      const mi = (D.mejoras || []).findIndex((m) => m.id === mId && /ubuntu/.test(m.accion || "")); if (mi >= 0) D.mejoras.splice(mi, 1);
+      const mapa = {}; D.mejoras.forEach((m, i) => { const n = "M-" + String(i + 1).padStart(2, "0"); mapa[m.id] = n; m.id = n; });
+      D.riesgos.forEach((r, i) => { r.id = "RR-" + String(i + 1).padStart(2, "0"); if (mapa[r.mejora]) r.mejora = mapa[r.mejora]; });
+    }
+    D.ajusteV2 = true;
+  }
+
+  /* evidencias: números repetidos y capturas subidas sin completar */
+  const E = D.evidencias || [], vistos = new Set();
+  let max = Math.max(0, ...E.map((e) => +String(e.id).split("-")[1] || 0));
+  E.forEach((e) => { if (vistos.has(e.id)) e.id = "E-" + String(++max).padStart(2, "0"); vistos.add(e.id); });
+  if (typeof autoEvidencia === "function") E.forEach((e) => {
+    const t = e.titulo || "", m = /^(\d+[a-z]?) /i.exec(t);
+    if (m && !e.descripcion) autoEvidencia(e, t);
+    else if (t === "Historial de commits del repositorio") autoEvidencia(e, "45");
+  });
+  /* evidencias quitadas: se libera la referencia para volver a ligar la nueva captura */
+  const ids = new Set((D.evidencias || []).map((e) => e.id));
+  [D.bitacora, D.pruebas, D.verificaciones].forEach((L) => (L || []).forEach((x) => { if (x.evidencia && !ids.has(x.evidencia)) x.evidencia = ""; }));
 }
 ajusteReal();

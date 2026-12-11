@@ -211,7 +211,7 @@
       {
         "id": "C-02",
         "caracteristica": "La tienda está abierta a Internet (formulario público)",
-        "decision": "Solo 80/443 expuestos y consultas preparadas contra inyección SQL (SI-10)"
+        "decision": "Solo el puerto 80 expuesto y consultas preparadas contra inyección SQL (SI-10)"
       },
       {
         "id": "C-03",

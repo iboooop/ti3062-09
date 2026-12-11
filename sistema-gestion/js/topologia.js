@@ -23,7 +23,7 @@ function pie() {
 }
 
 /* ---------- topología ---------- */
-const TOPO_BASE = JSON.stringify({ zonas: D.topologia.zonas, nodos: D.topologia.nodos.filter((n) => !n.nuevo), enlaces: [{ de: "internet", a: "igw", et: "" }, { de: "igw", a: "web", et: "80" }, { de: "admin", a: "web", et: "22 · llave+TOTP" }, { de: "web", a: "bd", et: "3306 · 22" }] });
+const TOPO_BASE = JSON.stringify({ zonas: D.topologia.zonas, nodos: D.topologia.nodos.filter((n) => !n.nuevo), enlaces: [{ de: "internet", a: "igw", et: "" }, { de: "igw", a: "web", et: "80/443" }, { de: "admin", a: "web", et: "22 · llave+TOTP" }, { de: "web", a: "bd", et: "3306 · 22" }] });
 let modoEd = false, conectando = false, origenCx = null;
 const NUCLEO = ["internet", "igw", "web", "bd", "admin"];
 const existeEnl = (a, b) => D.topologia.enlaces.some((e) => (e.de === a && e.a === b) || (e.de === b && e.a === a));
@@ -70,7 +70,7 @@ function analizarTopo() {
     if (bd && otro && otro.id !== "web" && zonaDe(otro) !== "priv") { enlMalos.add(i); res.push([false, otro.id === "admin" ? `${n("admin").nombre} llega directo a ${bd.nombre}: administra la BD a través de ${n("web").nombre} (bastión).` : `${otro.nombre} se conecta directo con ${bd.nombre}: la base de datos solo debe hablar con ${n("web").nombre}.`]); }
     const priv = par.find((x) => zonaDe(x) === "priv"), ext = par.find((x) => ["internet", "igw"].includes(x.id));
     if (priv && ext) { enlMalos.add(i); res.push([false, `${priv.nombre} está en la subred privada y tiene salida a Internet.`]); } });
-  if (!existeEnl("igw", "web")) res.push([false, `Falta la entrada pública: ${n("igw").nombre} → ${n("web").nombre} (80).`]);
+  if (!existeEnl("igw", "web")) res.push([false, `Falta la entrada pública: ${n("igw").nombre} → ${n("web").nombre} (80/443).`]);
   if (!existeEnl("web", "bd")) res.push([false, `Falta el enlace tienda → base de datos (3306) entre ${n("web").nombre} y ${n("bd").nombre}.`]);
   if (tp.rutaTransitoria) res.push([false, "La ruta transitoria de la subred privada sigue activa."]);
   lintReglas().filter((l) => !l.ok).forEach((l) => res.push([false, l.msg]));
@@ -144,7 +144,7 @@ function implExtra4() {
   tarjeta.insertAdjacentHTML("afterend", `<div class="vidrio tarjeta" id="recomFlujo"><h2>Recomendaciones de flujo <span class="extra">POR QUÉ ESTA ARQUITECTURA</span></h2>
     <p class="sub">Cómo debe moverse el tráfico de la tienda y qué alternativas evitamos</p>
     <div class="recom"><div><div class="etq" style="margin-bottom:6px">EL FLUJO RECOMENDADO</div>
-      <div class="paso"><span class="num">1</span><span><b>Una sola puerta de entrada</b>Los clientes llegan por Internet → IGW-09 → web-09, solo por el puerto 80. Menos puertas, menos superficie de ataque.</span></div>
+      <div class="paso"><span class="num">1</span><span><b>Una sola puerta de entrada</b>Los clientes llegan por Internet → IGW-09 → web-09, solo por 80/443. Menos puertas, menos superficie de ataque.</span></div>
       <div class="paso"><span class="num">2</span><span><b>La base de datos no se ve desde afuera</b>bd-09 vive en la subred privada, sin IP pública ni ruta a Internet. Solo acepta 3306 desde el Security Group de web-09.</span></div>
       <div class="paso"><span class="num">3</span><span><b>Reglas por referencia, no por rango</b>SG-bd-09 confía en “SG-web-09”, no en una red. Si cambia la IP de web-09, la regla sigue funcionando.</span></div>
       <div class="paso"><span class="num">4</span><span><b>Administración por bastión</b>El equipo de administración entra a web-09 con llave + TOTP desde una IP /32, y desde ahí a bd-09. Nunca directo.</span></div>

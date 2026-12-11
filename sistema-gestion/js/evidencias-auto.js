@@ -5,6 +5,8 @@ const CAPTURAS = {
   "01b": ["Conexiones de VPC-09", "Vista previa de tablas de rutas e Internet Gateway antes de crear la VPC.", "SC-7"],
   "01c": ["Mapa de VPC-09", "Subredes pública y privada, tablas de rutas e Internet Gateway de VPC-09.", "SC-7", "VPC-09"],
   "02": ["Reglas de SG-web-09", "Entrada: 80 desde Internet y 22 solo desde la IP del administrador (IP oculta en parte).", "SC-7", "Security Groups"],
+  "01d": ["Mapa de VPC-09 con IGW-09", "Estado final: subredes, tablas de rutas e Internet Gateway IGW-09.", "SC-7", "VPC-09"],
+  "02b": ["Reglas de SG-web-09", "Entrada: 80 y 443 desde Internet y 22 solo desde la IP del administrador (IP oculta).", "SC-7", "Security Groups"],
   "03a": ["Lista de Security Groups", "SG-web-09 y SG-bd-09 creados dentro de VPC-09.", "SC-7"],
   "03b": ["Reglas de SG-bd-09", "3306 y 22 aceptados solo desde SG-web-09; nada desde Internet.", "SC-7"],
   "04": ["Instancias en ejecución", "web-09 y bd-09 t3.micro en us-east-1a; bd-09 sin IP pública.", "AC-17", "Instancias"],
@@ -20,6 +22,7 @@ const CAPTURAS = {
   "14": ["Ruta privada solo local", "Tras eliminar el NAT Gateway temporal, la subred privada solo tiene la ruta local.", "SC-7", "NAT Gateway"],
   "15": ["P4 · bd-09 sin salida a Internet", "Desde bd-09 no se alcanza Internet: la subred privada está aislada.", "P4"],
   "16": ["Firewall de host en web-09", "UFW activo: 80 permitido y 22 con límite de intentos.", "CM-6", "Firewall de host: 80"],
+  "16b": ["Firewall de host en web-09", "UFW activo: 80 y 443 permitidos y 22 con límite de intentos.", "CM-6", "Firewall de host: 80"],
   "17": ["Firewall de host en bd-09", "UFW activo: 3306 y 22 solo desde web-09.", "SC-7", "Firewall de host: 3306"],
   "18": ["Usuarios y grupos en web-09", "admin09, dev09 y audit09 en sus grupos por área.", "AC-6", "Grupos por área"],
   "19": ["Usuarios y grupos en bd-09", "admin09, dev09 y audit09 en sus grupos por área.", "AC-2"],
@@ -49,12 +52,16 @@ const CAPTURAS = {
   "42": ["Tiempo de respuesta de la tienda", "La página principal responde en unos 484 ms, bajo los 2 segundos.", "RNF-08"],
   "43": ["Calculadora oficial de AWS", "Estimación mensual de US$20,11: 2 t3.micro, 16 GB gp3 y 1 IP pública.", ""],
   "44": ["Costo real en AWS", "Costo y uso registrado en la cuenta.", ""],
-  "45": ["Historial de commits del repositorio", "Commits en GitHub con la evolución de la tienda y del sistema de gestión.", ""]
+  "46": ["Solo tres usuarios en web-09", "Tras eliminar la cuenta ubuntu quedan admin09, dev09 y audit09.", "AC-2"],
+  "47": ["Solo tres usuarios en bd-09", "Tras eliminar la cuenta ubuntu quedan admin09, dev09 y audit09.", "AC-2"],
+  "45": ["Historial de commits (1/3)", "Commits del 10 y 11 de diciembre en el repositorio ti3062-09.", ""],
+  "45b": ["Historial de commits (2/3)", "Commits del 10 y 6 de diciembre en el repositorio ti3062-09.", ""],
+  "45c": ["Historial de commits (3/3)", "Commits del 5, 3 y 2 de diciembre y del 25 de noviembre: 29 commits en 7 días distintos.", ""]
 };
 function autoEvidencia(e, nombre) {
   const clave = (nombre.match(/^(\d+[a-z]?)/i) || [])[1];
   const c = clave && CAPTURAS[clave.toLowerCase()];
   if (!c) return;
   e.titulo = c[0]; e.descripcion = c[1]; e.ref = c[2];
-  if (c[3]) { const b = (D.bitacora || []).find((x) => (x.accion || "").startsWith(c[3]) && !x.evidencia); if (b) b.evidencia = e.id; }
+  if (c[3]) { const b = (D.bitacora || []).find((x) => (x.accion || "").startsWith(c[3]) && (!x.evidencia || !D.evidencias.some((e) => e.id === x.evidencia))); if (b) b.evidencia = e.id; }
 }
