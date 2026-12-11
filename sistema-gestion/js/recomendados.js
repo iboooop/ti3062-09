@@ -54,7 +54,7 @@ function nist() {
     return `<div class="rq-fila ${ks.length ? "" : "falta"}"><div class="rq-id"><b>${r.id}</b><small>${r.id.startsWith("RF") ? "funcional" : r.tipo || ""}</small></div>
       <div class="rq-tx">${(r.texto || "<i>sin descripción</i>").replace(/</g, "&lt;")}</div>
       <div class="rq-ctl"><div class="chips">${ks.map((k) => `<span class="chip ok ${k.estado === "implementado" ? "impl" : ""}" title="${infoCtl(k.codigo).nombre} · ${k.estado}">${k.codigo}<button data-desliga="${k.codigo}" data-r="${r.id}" aria-label="Quitar ${k.codigo}">×</button></span>`).join("") || `<span class="estado mal">sin control</span>`}
-        <select class="inl mas" data-liga="${r.id}">${opcionesControl(r)}</select></div>${chipsRecomendados(r)}</div></div>`;
+        <select class="inl mas" data-liga="${r.id}">${opcionesControl(r)}</select></div>${chipsRecomendados(r)}${typeof chipsEvidencia === "function" ? chipsEvidencia(r) : ""}</div></div>`;
   }).join("");
   const sin = D.requerimientos.filter((r) => !D.controles.some((k) => ligado(k, r.id))).length;
   v.querySelector(".mosaicos").insertAdjacentHTML("afterend", `<div class="vidrio tarjeta" id="porReq"><h2>Controles por requerimiento <span class="extra">${sin ? sin + " SIN CONTROL" : "TODOS PROTEGIDOS"}</span></h2>

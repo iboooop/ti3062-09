@@ -1,5 +1,5 @@
 /* nucleo.js · núcleo: navegación, menú, resumen, planificación, Gantt, topología base */
-const D = window.DATOS, HOY = "2026-12-03";
+const D = window.DATOS, HOY = ((f) => f.getFullYear() + "-" + String(f.getMonth() + 1).padStart(2, "0") + "-" + String(f.getDate()).padStart(2, "0"))(new Date());
 
 /* ---- topología: también vive en el JSON, así se guarda y va al PDF ---- */
 D.topologia = {

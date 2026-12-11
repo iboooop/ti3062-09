@@ -163,4 +163,5 @@ Las fuentes se alojan en el propio sitio, así la página no depende de servicio
 
 - Marco de controles: NIST SP 800-53 Rev. 5.
 - Biblioteca three.js (licencia MIT) para la escena 3D de la pantalla de inicio.
+- Cursor animado "i agree line smiley" de [Cursors-4U.com](https://www.cursors-4u.com/cursor/i-agree-line-smiley), alojado en `sistema-gestion/img/cursor/`.
 - Fuentes Mystery Quest, Henny Penny, DotGothic16, Doto, VT323 y Nunito, bajo licencia SIL Open Font License.

@@ -177,7 +177,7 @@ const TIPOS_RNF = ["seguridad", "disponibilidad", "rendimiento", "auditoría", "
 function req() {
   const ctl = (id) => D.controles.filter((k) => ligado(k, id)).map((k) => k.codigo);
   const fila = (r) => `<div class="chips">${ctl(r.id).map((c) => `<span class="chip ok" title="${infoCtl(c).nombre}">${c}<button data-desliga="${c}" data-r="${r.id}" aria-label="Quitar ${c}">×</button></span>`).join("") || `<span class="estado mal">sin control</span>`}
-    <select class="inl mas" data-liga="${r.id}">${opcionesControl(r)}</select></div>${chipsRecomendados(r)}`;
+    <select class="inl mas" data-liga="${r.id}">${opcionesControl(r)}</select></div>${chipsRecomendados(r)}${typeof chipsEvidencia === "function" ? chipsEvidencia(r) : ""}`;
   const RF = () => D.requerimientos.filter((r) => r.id.startsWith("RF")), RNF = () => D.requerimientos.filter((r) => r.id.startsWith("RNF"));
   const tiposUsados = [...new Set(RNF().map((r) => r.tipo))];
   const txt = (r) => `<textarea class="celda desc" rows="2" data-rq="${r.id}" data-k="texto">${(r.texto || "").replace(/</g, "&lt;")}</textarea>`;
@@ -246,7 +246,7 @@ function ficha() {
 
 /* ---------- 9 · EVIDENCIAS ---------- */
 function evid() {
-  const refs = () => ["", ...D.tareas.map((t) => t.id), ...D.controles.map((k) => k.codigo), ...D.pruebas.map((p) => p.id), ...D.verificaciones.map((v) => v.id)];
+  const refs = () => ["", ...D.requerimientos.map((r) => r.id), ...D.tareas.map((t) => t.id), ...D.controles.map((k) => k.codigo), ...D.pruebas.map((p) => p.id), ...D.verificaciones.map((v) => v.id)];
   $("vista").innerHTML = cab("evid", "Evidencias", "Capturas de lo implementado, cada una ligada a una tarea, control o prueba", "<b>Antes de subir:</b> la captura no debe mostrar llaves privadas, secretos MFA, códigos QR ni códigos de emergencia. Las IP públicas pueden ocultarse en parte.") + `<div class="grid">
     <div class="vidrio tarjeta"><h2>Subir captura</h2><p class="sub">Arrástrala aquí o elígela. Se reduce a 1500 px y se guarda en el navegador y en el JSON exportado</p>
       <label class="zona-sub" id="zonaSub"><input type="file" accept="image/*" id="fEv" hidden><b>Arrastra una imagen o haz clic</b><span>PNG o JPG</span></label>

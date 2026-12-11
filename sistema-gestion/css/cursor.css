@@ -1,0 +1,17 @@
+/* cursor.css · cursor animado (2 cuadros) · gráfico de Cursors-4U.com, alojado en el repositorio */
+@keyframes nv-cursor {
+  0%   { cursor: url(../img/cursor/sonrisa-1.png) 0 0, auto; }
+  50%  { cursor: url(../img/cursor/sonrisa-2.png) 0 0, auto; }
+}
+html, body { cursor: url(../img/cursor/sonrisa-1.png) 0 0, auto; animation: nv-cursor .47s steps(1) infinite; }
+/* botones, enlaces y elementos clicables usan el mismo cursor (heredado) */
+a, button, select, label, summary, [role="button"], [data-ir], .btn, .rec, .chip, .mosaico, .item, .caps, .capsula { cursor: inherit; }
+/* donde se escribe se mantiene la barra de texto para no perder usabilidad */
+input[type="text"], input[type="email"], input[type="url"], input[type="number"], input[type="date"], input:not([type]), textarea, [contenteditable="true"] { cursor: text; }
+@media (prefers-reduced-motion: reduce) { html, body { animation: none; } }
+
+/* miniaturas de evidencia junto a cada requerimiento */
+.evs-req { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+.evs-req .sin { font-size: 11px; opacity: .65; }
+.ev-mini { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 2px; border-radius: 999px; border: 1px solid rgba(0,0,0,.08); background: rgba(255,255,255,.7); font: inherit; font-size: 11px; }
+.ev-mini img { width: 30px; height: 22px; object-fit: cover; border-radius: 999px; }
