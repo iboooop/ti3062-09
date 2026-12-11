@@ -6,6 +6,7 @@ function ajusteReal() {
   if (T.reglas) T.reglas = T.reglas.filter((r) => !(r.puerto === "443"));
   (T.nodos || []).forEach((n) => (n.sg = ren(n.sg)));
   (T.enlaces || []).forEach((e) => { if (e.et === "80/443") e.et = "80"; });
+  (function fixTxt(o) { if (o && typeof o === "object") Object.keys(o).forEach((k) => { if (typeof o[k] === "string") o[k] = o[k].replace("Solo 80/443 expuestos", "Solo el puerto 80 expuesto"); else fixTxt(o[k]); }); })(D.problematica);
   const ds = (D.disponibilidad = D.disponibilidad || {});
   if (!ds.respaldo || /mysqldump/.test(ds.respaldo)) ds.respaldo = "Cron diario a las 03:30 (/etc/cron.d/respaldo-bd) ejecuta /usr/local/bin/respaldo-bd.sh: mariadb-dump comprimido con gzip en /respaldos/bd, volumen LUKS2 de bd-09. Conserva 7 días y registra en /var/log/respaldo-bd.log.";
   if (!ds.justificacion) ds.justificacion = "Ambas instancias en us-east-1a: la base de datos queda a un salto de red de la tienda y no hay costo de tráfico entre zonas. La pérdida de la zona se cubre con respaldo diario cifrado y snapshots EBS, que permiten reconstruir en otra zona.";
